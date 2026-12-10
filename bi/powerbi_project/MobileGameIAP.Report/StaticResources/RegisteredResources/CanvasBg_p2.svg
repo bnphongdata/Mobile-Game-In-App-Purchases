@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <filter id="softShadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#111827" flood-opacity="0.04"/>
+    </filter>
+  </defs>
+  <rect width="1280" height="720" fill="#F4F1EA"/>
+  <!-- Top Header Strip -->
+  <rect x="0" y="0" width="1280" height="58" fill="#FAF8F4"/>
+  <line x1="0" y1="58" x2="1280" y2="58" stroke="#E8E3D9" stroke-width="1"/>
+  <!-- Brand -->
+  <rect x="24" y="16" width="28" height="28" rx="8" fill="#0F6B4E"/>
+  <path d="M32 23h12v3H32zm0 5h9v3h-9zm0 5h12v3H32z" fill="#FFFFFF"/>
+  <text x="60" y="35" font-family="Segoe UI Semibold" font-size="14" fill="#111827">GameIAP</text>
+  <!-- Horizontal Nav Pills -->
+  <rect x="156" y="14" width="98" height="32" rx="16" fill="#EFECE4"/><text x="205.0" y="34" text-anchor="middle" font-family="Segoe UI Semibold" font-size="10.5" fill="#4B5563">Tổng Quan</text><rect x="262" y="14" width="126" height="32" rx="16" fill="#111827"/><text x="325.0" y="34" text-anchor="middle" font-family="Segoe UI Semibold" font-size="10.5" fill="#FFFFFF">Phân Tích Nhóm</text><rect x="396" y="14" width="102" height="32" rx="16" fill="#EFECE4"/><text x="447.0" y="34" text-anchor="middle" font-family="Segoe UI Semibold" font-size="10.5" fill="#4B5563">Kiểm Toán</text>
+  <!-- Author Badge -->
+  <rect x="1116" y="14" width="140" height="32" rx="16" fill="#FFFFFF" stroke="#E6E1D6" stroke-width="1"/>
+  <circle cx="1132" cy="30" r="10" fill="#0F6B4E"/>
+  <text x="1132" y="33.5" text-anchor="middle" font-family="Segoe UI Semibold" font-size="8.5" fill="#FFFFFF">BP</text>
+  <text x="1148" y="28" font-family="Segoe UI Semibold" font-size="9" fill="#111827">Bùi Nhất Phong</text>
+  <text x="1148" y="39" font-family="Segoe UI" font-size="8" fill="#6B7280">bnphongdata</text>
+  <!-- 4 Enova KPI Card Shells -->
+  <rect x="24" y="112" width="296" height="106" rx="14" fill="#FFFFFF" stroke="#E6E1D6" stroke-width="1" filter="url(#softShadow)"/><rect x="36" y="122" width="24" height="24" rx="7" fill="#E8F5EF"/><g transform="translate(40,126) scale(0.67)"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="#0F6B4E"/></g><text x="68" y="138" font-family="Segoe UI Semibold" font-size="8.5" fill="#6B7280" letter-spacing="0.4">TỶ TRỌNG WHALE</text><text x="38" y="207" font-family="Segoe UI Semibold" font-size="8.5" fill="#0F6B4E">63 tài khoản = 59.3%</text><rect x="336" y="112" width="296" height="106" rx="14" fill="#FFFFFF" stroke="#E6E1D6" stroke-width="1" filter="url(#softShadow)"/><rect x="348" y="122" width="24" height="24" rx="7" fill="#FEF2F2"/><g transform="translate(352,126) scale(0.67)"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z" fill="#DC2626"/></g><text x="380" y="138" font-family="Segoe UI Semibold" font-size="8.5" fill="#6B7280" letter-spacing="0.4">HỆ SỐ LỆCH TB / TV</text><text x="350" y="207" font-family="Segoe UI Semibold" font-size="8.5" fill="#DC2626">Gini 0.862</text><rect x="648" y="112" width="296" height="106" rx="14" fill="#FFFFFF" stroke="#E6E1D6" stroke-width="1" filter="url(#softShadow)"/><rect x="660" y="122" width="24" height="24" rx="7" fill="#E8F5EF"/><g transform="translate(664,126) scale(0.67)"><path d="M3.5 18.49l6-6.01 4 4L22 6.92l-1.41-1.41-7.09 7.97-4-4L2 16.99z" fill="#0F6B4E"/></g><text x="692" y="138" font-family="Segoe UI Semibold" font-size="8.5" fill="#6B7280" letter-spacing="0.4">TỶ LỆ CHI CAO</text><text x="662" y="207" font-family="Segoe UI Semibold" font-size="8.5" fill="#0F6B4E">Dolphin + Whale</text><rect x="960" y="112" width="296" height="106" rx="14" fill="#FFFFFF" stroke="#E6E1D6" stroke-width="1" filter="url(#softShadow)"/><rect x="972" y="122" width="24" height="24" rx="7" fill="#E8F5EF"/><g transform="translate(976,126) scale(0.67)"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" fill="#0F6B4E"/></g><text x="1004" y="138" font-family="Segoe UI Semibold" font-size="8.5" fill="#6B7280" letter-spacing="0.4">DOANH THU / NGÀY</text><text x="974" y="207" font-family="Segoe UI Semibold" font-size="8.5" fill="#0F6B4E">Theo ngày quan sát</text>
+  
+</svg>

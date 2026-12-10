@@ -21,6 +21,21 @@
           "name": "ExecutiveTheme.json",
           "path": "ExecutiveTheme.json",
           "type": "CustomTheme"
+        },
+        {
+          "name": "CanvasBg_p1.svg",
+          "path": "CanvasBg_p1.svg",
+          "type": "Image"
+        },
+        {
+          "name": "CanvasBg_p2.svg",
+          "path": "CanvasBg_p2.svg",
+          "type": "Image"
+        },
+        {
+          "name": "CanvasBg_p3.svg",
+          "path": "CanvasBg_p3.svg",
+          "type": "Image"
         }
       ]
     }

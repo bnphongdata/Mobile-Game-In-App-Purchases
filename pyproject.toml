@@ -1,7 +1,7 @@
 [project]
 name = "mobile-game-iap-analytics"
 version = "0.1.0"
-description = "Adaptive statistical & behavioral analytics on Mobile Game In-App Purchases (IAP)."
+description = "Adaptive Tier A statistical forensics and telemetry audit on Mobile Game In-App Purchases."
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Bùi Nhất Phong" }]
@@ -13,7 +13,6 @@ dependencies = [
     "python-docx>=1.1",
     "scikit-learn>=1.5",
     "scipy>=1.13",
-    "seaborn>=0.13",
 ]
 
 [project.optional-dependencies]

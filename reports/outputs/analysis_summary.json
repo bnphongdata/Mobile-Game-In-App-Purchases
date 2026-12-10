@@ -140,10 +140,18 @@
       "rho": -0.0093,
       "p_value": 0.6172
     },
+    "TotalPlaytimeMin": {
+      "rho": -0.0093,
+      "p_value": 0.6176
+    },
     "FirstPurchaseDaysAfterInstall": {
       "rho": 0.0089,
       "p_value": 0.633
     }
+  },
+  "playtime_kruskal_across_segments": {
+    "H": 0.5074,
+    "p_value": 0.7759
   },
   "monthly_kruskal_jan_to_jul": {
     "H": 4.7396,
@@ -162,11 +170,11 @@
     "minor_whale_max_usd": 4931.98
   },
   "cv_predictive_diagnostics": {
-    "logistic_high_spender_roc_auc_mean": 0.5136,
-    "logistic_high_spender_roc_auc_std": 0.0313,
-    "random_forest_high_spender_roc_auc_mean": 0.491,
-    "random_forest_high_spender_roc_auc_std": 0.0187,
-    "ridge_log_iap_r2_mean": -0.0318,
-    "ridge_log_iap_r2_std": 0.015
+    "logistic_high_spender_roc_auc_mean": 0.5119,
+    "logistic_high_spender_roc_auc_std": 0.0315,
+    "random_forest_high_spender_roc_auc_mean": 0.4955,
+    "random_forest_high_spender_roc_auc_std": 0.0197,
+    "ridge_log_iap_r2_mean": -0.0329,
+    "ridge_log_iap_r2_std": 0.0145
   }
 }

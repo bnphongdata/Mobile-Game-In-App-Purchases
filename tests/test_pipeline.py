@@ -15,7 +15,7 @@ from iap_analytics.pipeline import run_pipeline
 
 
 def test_pipeline_reconciliation_and_outputs(tmp_path: Path) -> None:
-    """Verify exact row counts, revenue sums, segment bounds, and audit flags."""
+    """Verify exact row counts, revenue sums, segment bounds, and statistical gates."""
     proc_dir = tmp_path / "processed"
     out_dir = tmp_path / "outputs"
     summary = run_pipeline(
@@ -26,6 +26,7 @@ def test_pipeline_reconciliation_and_outputs(tmp_path: Path) -> None:
 
     clean_df = pd.read_csv(proc_dir / "iap_clean.csv")
     seg_df = pd.read_csv(out_dir / "segment_summary.csv")
+    timing_df = pd.read_csv(out_dir / "first_purchase_timing.csv")
     with (out_dir / "data_quality_audit.json").open(encoding="utf-8") as f:
         audit = json.load(f)
 
@@ -39,10 +40,12 @@ def test_pipeline_reconciliation_and_outputs(tmp_path: Path) -> None:
         == audit["raw_rows"]
     )
 
-    # Exact revenue reconciliation across segments
-    seg_total_rev = round(float(seg_df["total_revenue_usd"].sum()), 2)
-    assert seg_total_rev == summary["kpi_overview"]["total_revenue_usd"] == 296259.31
+    # Exact revenue reconciliation across segments & timing buckets
+    assert round(float(seg_df["total_revenue_usd"].sum()), 2) == 296259.31
+    assert round(float(timing_df["total_revenue_usd"].sum()), 2) == 296259.31
     assert int(seg_df["paying_users"].sum()) == 2888
+    assert int(timing_df["payers"].sum()) == 2888
+    assert summary["kpi_overview"]["total_revenue_usd"] == 296259.31
 
     # Within-segment zero MAD outliers & non-overlapping tiers
     assert audit["mad_outliers_within_segment_count"] == 0
@@ -53,23 +56,28 @@ def test_pipeline_reconciliation_and_outputs(tmp_path: Path) -> None:
     assert minnow_max < dolphin_min
     assert dolphin_max < whale_min
 
-    # Statistical sanity bounds
+    # Statistical sanity gates
     assert 0.85 < summary["kpi_overview"]["gini_coefficient"] < 0.90
     assert summary["fdr_summary"]["Country"]["fdr_significant_count"] == 0
     assert summary["fdr_summary"]["GameGenre"]["fdr_significant_count"] == 0
+    assert summary["playtime_kruskal_across_segments"]["p_value"] > 0.05
     assert summary["minor_compliance_risk"]["minor_whales"] == 9
 
 
 def test_powerbi_pbip_tmdl_and_star_schema_reconciliation() -> None:
-    """Verify Power BI Star Schema CSVs, PBIR schemas, mobile layouts, and TMDL bindings."""
+    """Verify Power BI Star Schema CSVs, App-Shell SVGs, PBIR schemas, and TMDL bindings."""
     fact_df = pd.read_csv("bi/powerbi_project/data/fact_player_iap.csv")
     assert len(fact_df) == 3024
     assert int(fact_df["has_purchase_record"].sum()) == 2888
     assert round(float(fact_df["iap_amount_usd"].sum()), 2) == 296259.31
 
+    res_dir = Path("bi/powerbi_project/MobileGameIAP.Report/StaticResources/RegisteredResources")
+    for n in (1, 2, 3):
+        assert (res_dir / f"CanvasBg_p{n}.svg").exists()
+
     res = validate_pbip_and_tmdl("bi/powerbi_project")
     assert res["status"] == "PASS"
     assert res["pages"] == 3
-    assert res["visuals_validated"] == 44
-    assert res["tmdl_bindings_verified"] == 67
+    assert res["visuals_validated"] == 52
+    assert res["tmdl_bindings_verified"] == 79
     assert res["errors"] == 0

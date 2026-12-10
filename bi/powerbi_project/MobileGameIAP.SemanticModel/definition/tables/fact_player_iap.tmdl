@@ -56,7 +56,7 @@ table fact_player_iap
 		displayFolder: 02 Skew & Concentration
 		lineageTag: 3de16235-762c-4225-b118-70f158da4bc7
 
-	measure 'Tỷ Lệ Chi Cao' = DIVIDE(CALCULATE([Người Trả Tiền], fact_player_iap[is_high_spender] = 1), [Người Trả Tiền], 0)
+	measure 'Tỷ Lệ Chi Cao' = DIVIDE(COALESCE(CALCULATE([Người Trả Tiền], fact_player_iap[is_high_spender] = 1), 0), [Người Trả Tiền], 0)
 		formatString: 0.0%
 		displayFolder: 02 Skew & Concentration
 		lineageTag: f02f1078-6d15-4270-b607-9a499f82a14d
@@ -96,6 +96,71 @@ table fact_player_iap
 	measure 'Cảnh Báo Mẫu Nhỏ' = IF([Người Trả Tiền] < 30, "n < 30", "Đủ mẫu")
 		displayFolder: 04 Audit & Guardrails
 		lineageTag: 862d10cb-4871-44cd-a9b2-00b324faa149
+
+	measure 'Tỷ Trọng DT SVG' =
+			VAR _Raw = [Tỷ Trọng Doanh Thu]
+			VAR _Pct = MIN(MAX(_Raw, 0), 1)
+			VAR _BarW = ROUND(_Pct * 100, 0)
+			VAR _Fill = IF(_Pct >= 0.5, "%234F46E5", IF(_Pct >= 0.2, "%230891B2", "%2394A3B8"))
+			VAR _Lbl = FORMAT(_Raw, "0.0%", "en-US")
+			RETURN
+			IF(
+			    ISBLANK(_Raw) || [Tổng Doanh Thu] <= 0,
+			    BLANK(),
+			    "data:image/svg+xml;utf8," &
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='152' height='22' viewBox='0 0 152 22'>" &
+			    "<rect x='0' y='7' width='100' height='8' rx='4' fill='%23E2E8F0'/>" &
+			    "<rect x='0' y='7' width='" & FORMAT(_BarW, "0", "en-US") & "' height='8' rx='4' fill='" & _Fill & "'/>" &
+			    "<text x='108' y='15' font-family='Segoe UI' font-size='11' font-weight='600' fill='%230F172A'>" & _Lbl & "</text>" &
+			    "</svg>"
+			)
+		displayFolder: 05 SVG Micro-Visuals
+		lineageTag: 639a3238-424b-4edc-b539-3c011877315b
+		dataCategory: ImageUrl
+
+	measure 'Tỷ Lệ Chi Cao SVG' =
+			VAR _Rate = [Tỷ Lệ Chi Cao]
+			VAR _Diff = _Rate - 0.1575
+			VAR _IsHigh = _Diff >= 0
+			VAR _Bg = IF(_IsHigh, "%23ECFDF5", "%23FFF1F2")
+			VAR _Fg = IF(_IsHigh, "%23047857", "%23BE123C")
+			VAR _Tri = IF(_IsHigh, "12,8 17,15 7,15", "12,15 17,8 7,8")
+			VAR _Txt = FORMAT(_Rate, "0.0%", "en-US")
+			RETURN
+			IF(
+			    ISBLANK(_Rate) || [Người Trả Tiền] = 0,
+			    BLANK(),
+			    "data:image/svg+xml;utf8," &
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='86' height='24' viewBox='0 0 86 24'>" &
+			    "<rect x='1' y='1' width='84' height='22' rx='11' fill='" & _Bg & "'/>" &
+			    "<polygon points='" & _Tri & "' fill='" & _Fg & "'/>" &
+			    "<text x='52' y='16' text-anchor='middle' font-family='Segoe UI' font-size='11' font-weight='600' fill='" & _Fg & "'>" & _Txt & "</text>" &
+			    "</svg>"
+			)
+		displayFolder: 05 SVG Micro-Visuals
+		lineageTag: 8e88b7fe-5b7e-4237-884d-1ef0b96c0775
+		dataCategory: ImageUrl
+
+	measure 'Người Mua/Ngày' =
+			VAR ObsDays = SUMX(FILTER(VALUES(dim_date[year_month]), dim_date[year_month] <> "Missing"), CALCULATE(MAX(dim_date[observed_days_in_month])))
+			RETURN DIVIDE([Người Trả Tiền], ObsDays, 0)
+		formatString: #,0.0
+		displayFolder: 03 Monthly Run-Rate
+		lineageTag: 1ecc6568-efdd-4a67-93dc-4c0e81deda44
+
+	measure 'Doanh Thu Dưới 18T/Ngày' =
+			VAR ObsDays = SUMX(FILTER(VALUES(dim_date[year_month]), dim_date[year_month] <> "Missing"), CALCULATE(MAX(dim_date[observed_days_in_month])))
+			RETURN DIVIDE([Doanh Thu Dưới 18T], ObsDays, 0)
+		formatString: $#,0.00
+		displayFolder: 03 Monthly Run-Rate
+		lineageTag: 73e9adf0-bfc3-467d-9056-659efcc1d370
+
+	measure 'Lệch Kênh/Ngày' =
+			VAR ObsDays = SUMX(FILTER(VALUES(dim_date[year_month]), dim_date[year_month] <> "Missing"), CALCULATE(MAX(dim_date[observed_days_in_month])))
+			RETURN DIVIDE([Lệch Kênh Thanh Toán], ObsDays, 0)
+		formatString: #,0.00
+		displayFolder: 03 Monthly Run-Rate
+		lineageTag: 7e38137b-3a4b-4b50-8ca3-4f60e6aab107
 
 	column user_id
 		dataType: string

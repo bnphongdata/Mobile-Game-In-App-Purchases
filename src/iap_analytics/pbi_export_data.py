@@ -20,7 +20,6 @@ def export_powerbi_star_schema(
 
     df = pd.read_csv(clean_csv_path)
 
-    # 1. dim_segment
     dim_segment = pd.DataFrame(
         [
             {"segment_sk": 1, "spending_segment": "Minnow", "tier_sort": 1, "tier_band": "$0.00 - $20.00"},
@@ -30,7 +29,6 @@ def export_powerbi_star_schema(
     )
     seg_map = dict(zip(dim_segment["spending_segment"], dim_segment["segment_sk"]))
 
-    # 2. dim_country
     countries = sorted(df["Country"].dropna().unique().tolist())
     country_rows = [{"country_sk": -1, "country_name": "Không rõ", "country_sort": 999}]
     for i, c in enumerate(countries, start=1):
@@ -38,7 +36,6 @@ def export_powerbi_star_schema(
     dim_country = pd.DataFrame(country_rows)
     country_map = dict(zip(dim_country["country_name"], dim_country["country_sk"]))
 
-    # 3. dim_genre
     genres = sorted(df["GameGenre"].dropna().unique().tolist())
     genre_rows = [{"genre_sk": -1, "game_genre": "Không rõ", "genre_sort": 999}]
     for i, g in enumerate(genres, start=1):
@@ -46,7 +43,6 @@ def export_powerbi_star_schema(
     dim_genre = pd.DataFrame(genre_rows)
     genre_map = dict(zip(dim_genre["game_genre"], dim_genre["genre_sk"]))
 
-    # 4. dim_payment
     payments = sorted(df["PaymentMethod"].dropna().unique().tolist())
     pay_group_map = {
         "Apple Pay": "Ví điện tử",
@@ -60,12 +56,11 @@ def export_powerbi_star_schema(
     pay_rows = [{"payment_sk": -1, "payment_method": "Không rõ", "payment_group": "Không rõ"}]
     for i, p in enumerate(payments, start=1):
         pay_rows.append(
-            {"payment_sk": i, "payment_method": p, "payment_group": pay_group_map.get(p, "Other")}
+            {"payment_sk": i, "payment_method": p, "payment_group": pay_group_map.get(p, "Khác")}
         )
     dim_payment = pd.DataFrame(pay_rows)
     pay_map = dict(zip(dim_payment["payment_method"], dim_payment["payment_sk"]))
 
-    # 5. dim_device
     dim_device = pd.DataFrame(
         [
             {"device_sk": -1, "device_os": "Không rõ"},
@@ -75,7 +70,6 @@ def export_powerbi_star_schema(
     )
     dev_map = dict(zip(dim_device["device_os"], dim_device["device_sk"]))
 
-    # 6. dim_age_group
     dim_age_group = pd.DataFrame(
         [
             {"age_group_sk": -1, "age_group": "Thiếu tuổi", "age_sort": 99, "is_minor_group": False},
@@ -88,17 +82,10 @@ def export_powerbi_star_schema(
     )
     age_map = dict(zip(dim_age_group["age_group"], dim_age_group["age_group_sk"]))
 
-    # 7. dim_date (contiguous 2025-01-01 to 2025-08-13 + -1 Unknown row 1900-01-01)
     dates = pd.date_range("2025-01-01", "2025-08-13", freq="D")
     obs_days = {
-        "2025-01": 31,
-        "2025-02": 28,
-        "2025-03": 31,
-        "2025-04": 30,
-        "2025-05": 31,
-        "2025-06": 30,
-        "2025-07": 31,
-        "2025-08": 13,
+        "2025-01": 31, "2025-02": 28, "2025-03": 31, "2025-04": 30,
+        "2025-05": 31, "2025-06": 30, "2025-07": 31, "2025-08": 13,
     }
     date_rows = [
         {
@@ -127,7 +114,6 @@ def export_powerbi_star_schema(
         )
     dim_date = pd.DataFrame(date_rows)
 
-    # 8. fact_player_iap
     parsed_dt = pd.to_datetime(df["LastPurchaseDate"], errors="coerce")
     date_sk_series = parsed_dt.dt.strftime("%Y%m%d").fillna("-1").astype(int)
 
@@ -174,5 +160,4 @@ def export_powerbi_star_schema(
 
 
 if __name__ == "__main__":
-    res = export_powerbi_star_schema()
-    print("Exported Power BI Star Schema tables:", res)
+    print("Exported Power BI Star Schema tables:", export_powerbi_star_schema())

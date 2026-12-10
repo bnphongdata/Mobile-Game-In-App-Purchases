@@ -1,0 +1,181 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p3_v08_cnt_tbl",
+  "position": {
+    "x": 24,
+    "y": 228,
+    "width": 608,
+    "height": 476,
+    "z": 8000,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_country"
+                    }
+                  },
+                  "Property": "Quốc Gia"
+                }
+              },
+              "queryRef": "dim_country.Quốc Gia",
+              "nativeQueryRef": "Quốc Gia"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_player_iap"
+                    }
+                  },
+                  "Property": "Người Trả Tiền"
+                }
+              },
+              "queryRef": "fact_player_iap.Người Trả Tiền",
+              "nativeQueryRef": "Người Trả Tiền"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_player_iap"
+                    }
+                  },
+                  "Property": "Số Whale"
+                }
+              },
+              "queryRef": "fact_player_iap.Số Whale",
+              "nativeQueryRef": "Số Whale"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_player_iap"
+                    }
+                  },
+                  "Property": "Tỷ Trọng DT SVG"
+                }
+              },
+              "queryRef": "fact_player_iap.Tỷ Trọng DT SVG",
+              "nativeQueryRef": "Tỷ Trọng DT SVG"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_player_iap"
+                    }
+                  },
+                  "Property": "Tỷ Lệ Chi Cao SVG"
+                }
+              },
+              "queryRef": "fact_player_iap.Tỷ Lệ Chi Cao SVG",
+              "nativeQueryRef": "Tỷ Lệ Chi Cao SVG"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_player_iap"
+                    }
+                  },
+                  "Property": "Chi Tiêu Trung Vị"
+                }
+              },
+              "queryRef": "fact_player_iap.Chi Tiêu Trung Vị",
+              "nativeQueryRef": "Chi Tiêu Trung Vị"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_player_iap"
+                    }
+                  },
+                  "Property": "Cảnh Báo Mẫu Nhỏ"
+                }
+              },
+              "queryRef": "fact_player_iap.Cảnh Báo Mẫu Nhỏ",
+              "nativeQueryRef": "Cảnh Báo Mẫu Nhỏ"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Bảng đối soát theo từng quốc gia kèm cảnh báo cỡ mẫu nhỏ'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Đối Soát Theo Quốc Gia'"
+                }
+              }
+            },
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#111827'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "10.5D"
+                }
+              }
+            },
+            "fontFamily": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Segoe UI Semibold'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

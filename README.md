@@ -1,4 +1,4 @@
-# Mobile Game In-App Purchases (IAP) — Revenue Concentration, Statistical Rigor & Telemetry Audit (Python + SciPy)
+# Mobile Game In-App Purchases (IAP) — Revenue Concentration, Statistical Forensics & Telemetry Audit (Python + SciPy)
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Stack: Pandas · SciPy · Scikit-Learn](https://img.shields.io/badge/Stack-Pandas%20%7C%20SciPy%20%7C%20Scikit--Learn-1B365D)](src/iap_analytics/pipeline.py)
@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Author: Bùi Nhất Phong](https://img.shields.io/badge/Author-B%C3%B9i%20Nh%E1%BA%A5t%20Phong-0072B2)](https://github.com/bnphongdata)
 
-> **TL;DR:** End-to-end statistical forensics and telemetry audit across **3,024 mobile game players** (`2,888` recorded payers totaling **$296,259.31** from `2025-01-01` to `2025-08-13`). Built with Python, SciPy, and Scikit-Learn, the analysis exposes severe Whale concentration (**Gini = 0.8743**; **2.18%** Whales generate **59.27%** of revenue), proves via **Benjamini-Hochberg FDR** (`0/27` countries, `0/15` genres significant) and **5-fold CV** (`ROC-AUC = 0.49–0.51`) that static demographics do not predict spend tiers, and flags **$39,472.41** in under-18 minor spend alongside a partial-month artifact and cross-OS payment leakage. Authored by **Bùi Nhất Phong** (`bnphongdata`).
+> **TL;DR:** Adaptive Tier A statistical forensics and telemetry audit across **3,024 mobile game players** (`2,888` recorded payers totaling **$296,259.31** from `2025-01-01` to `2025-08-13`). Using non-parametric hypothesis tests, Benjamini-Hochberg FDR, and 5-fold cross-validation, this study exposes severe Whale concentration (**Gini = 0.8743**; **2.18%** Whales generate **59.27%** of revenue), proves static demographics and total playtime (`p = 0.776`) do not separate spending tiers (`ROC-AUC = 0.50–0.51`), and flags **$39,472.41** in under-18 minor spend alongside a partial-month cutoff and cross-OS payment leakage. Authored by **Bùi Nhất Phong** (`bnphongdata`).
 
 ---
 
@@ -35,14 +35,15 @@
 | **Gini Concentration Index** | `0.8743` | Top `1%` (`29` users) hold `39.09%`; Top `10%` (`289` users) hold `85.56%` of revenue |
 | **Whale Revenue Share** | `59.27%` (`$175,583.14`) | Driven by just `63` Whales (`2.18%` of payers; median `$2,620.84`, max `$4,964.45`) |
 | **BH-FDR Significant Countries / Genres** | `0 / 27` & `0 / 15` | Apparent mean leaders (`Afghanistan $228`, `Racing $160`) are small-sample Whale noise |
-| **5-Fold CV High-Spender ROC-AUC** | `0.5136` (Logit) / `0.4910` (RF) | Static demographics & session totals carry no out-of-sample predictive lift |
+| **Median Playtime Across Tiers** | `186.7m` / `186.4m` / `172.0m` | Whales do not play longer (`Kruskal p = 0.7759`; `Spearman rho = -0.0093`) |
+| **5-Fold CV High-Spender ROC-AUC** | `0.5119` (Logit) / `0.4955` (RF) | Static demographics & session totals carry no out-of-sample predictive lift |
 | **Under-18 Minor Exposure (`13–17`)** | `$39,472.41` (`13.32%`) | `318` minor payers, including `9` minor Whales spending `$25,623.04` (max `$4,931.98`) |
 
 ---
 
 ## Architecture & Analytical Workflow
 
-Because this dataset is a compact `355 KB` single-table snapshot (`3,024` rows), an adaptive **Tier A Lightweight Pipeline** was selected—avoiding unnecessary distributed lakehouse or BI semantic-layer bloat while preserving full statistical rigor and automated reconciliation tests.
+Because this dataset is a compact `355 KB` single-table snapshot (`3,024` rows), an adaptive **Tier A Lightweight Pipeline** was selected—delivering full statistical rigor, clean lineage, 200-DPI executive visuals, and automated pytest reconciliation without unnecessary distributed lakehouse or BI boilerplate.
 
 ```mermaid
 flowchart LR
@@ -55,19 +56,11 @@ flowchart LR
     E --> H["Pytest Quality Gates<br/>tests/test_pipeline.py"]
 ```
 
-| Layer | Technology | Rationale |
-|---|---|---|
-| **Data & Modeling** | `pandas`, `numpy`, `scikit-learn` | Fast, deterministic in-memory processing and 5-fold CV signal verification |
-| **Statistics** | `scipy.stats` + custom `stats_helpers.py` | Non-parametric tests (`Kruskal-Wallis`, `Mann-Whitney U`, `Cliff's Delta`), `Wilson 95% CI`, `Bootstrap`, `BH-FDR` |
-| **Visualization** | `matplotlib` (200 DPI) | Colorblind-safe Navy/Slate/Teal/Amber/Crimson grammar with action titles and direct labels |
-| **Executive Delivery** | `python-docx` + Markdown | Clean Vietnamese executive report plus structured documentation (`docs/`) |
-| **Automated QA** | `pytest` | Enforces exact revenue reconciliation, segment boundaries, and pipeline idempotency |
-
 ---
 
 ## Data Quality & Reconciliation Audit
 
-Full audit rules and SQL/Python lineage are documented in [data_lineage_and_cleaning.md](docs/data_lineage_and_cleaning.md) and [kpi_framework.md](docs/kpi_framework.md).
+Full audit rules and lineage are documented in [data_lineage_and_cleaning.md](docs/data_lineage_and_cleaning.md) and [kpi_framework.md](docs/kpi_framework.md).
 
 | Cohort / Segment | Users (`n`) | % of Payers | Recorded Revenue (USD) | % of Revenue | Median (USD) | Range (USD) |
 |---|---:|---:|---:|---:|---:|---|
@@ -78,34 +71,23 @@ Full audit rules and SQL/Python lineage are documented in [data_lineage_and_clea
 | **Missing Purchase Block** (`4` cols null together) | `136` | — | `N/A (excluded)` | — | — | `111 Minnow, 20 Dolphin, 5 Whale` |
 | **Total Player Records** | **`3,024`** | — | **`$296,259.31`** | — | — | — |
 
-Key forensic flags identified before modeling:
-1. **Partial End Month (`2025-08`):** Observations end on `2025-08-13` (13 days). Raw August revenue drops to `$15,385.47` vs. July's `$47,521.38`, yet normalized daily run-rate (`$1,183.50/day`) aligns with the Jan–Jul baseline (`$1,125.82 – $1,697.78/day`, Kruskal `p = 0.578`).
-2. **Cross-OS Payment Telemetry Leakage:** `214` Android users record `Apple Pay` and `169` iOS users record `Google Pay` (`Chi2 = 1.93, p = 0.926`), confirming statistical independence between `Device` and `PaymentMethod`.
-3. **Co-occurring Null Block:** `136` rows (`4.50%`) miss all 4 purchase columns simultaneously while retaining `SpendingSegment` labels.
-
 ---
 
 ## Key Analytical Findings
 
-1. **Extreme Whale Dependency (`Gini = 0.8743`):** Just `2.18%` of payers (`63` Whales) generate `59.27%` of revenue, while `84.25%` (`2,433` Minnows) generate only `8.23%`. Any retention slippage among the top `2%` (`58` users = `58.00%` of revenue) directly threatens monthly cash flow.
-2. **Apparent Country & Genre Winners Are Small-Sample Noise:** Although `Afghanistan` (`$227.54` mean) and `Racing` (`$160.24` mean) top naive rankings, **Kruskal-Wallis** (`p = 0.113` and `p = 0.739`) and **Benjamini-Hochberg FDR** (`0/27` countries significant, `min q = 0.311`; `0/15` genres significant, `min q = 0.211`) prove medians remain flat (`$10–$15`) everywhere—mean spikes reflect 2–8 lucky Whales.
-3. **Device Gap Is Negligible (`iOS` vs. `Android`):** While Mann-Whitney yields borderline `p = 0.0496`, **Cliff's Delta = `0.0433` (negligible)**, median difference is just `+$1.27` (`95% CI: [$0.35, $2.16]`), and the bootstrap 95% CI for mean difference (`[-$17.82, +$51.04]`) crosses zero.
-4. **Static Demographics & Session Totals Cannot Predict Spenders:** Spearman correlations with `InAppPurchaseAmount` are near zero for `Age` (`-0.006`), `SessionCount` (`+0.007`), `AverageSessionLength` (`-0.009`), and `FirstPurchaseDaysAfterInstall` (`+0.009`). Out-of-fold 5-fold CV `ROC-AUC` is `0.5136` (Logistic Regression) and `0.4910` (Random Forest), while Ridge `R² = -0.0318`. Granular in-game event telemetry is required to predict Whale conversion.
-5. **Under-18 Compliance & Chargeback Exposure:** `318` payers aged `13–17` account for `$39,472.41` (`13.32%` of total revenue), including `9` minor Whales spending `$25,623.04` via Credit Card, Debit Card, PayPal, and Carrier Billing.
+1. **Extreme Whale Dependency (`Gini = 0.8743`):** Just `2.18%` of payers (`63` Whales) generate `59.27%` of revenue, while `84.25%` (`2,433` Minnows) generate only `8.23%`. Top `2%` (`58` users) hold `58.00%` (`$171,822.49`).
+2. **Apparent Country & Genre Winners Are Small-Sample Whale Noise:** **Kruskal-Wallis** (`p = 0.1126` Country; `p = 0.7391` Genre) and **Benjamini-Hochberg FDR** (`0/27` countries, `min q = 0.3108`; `0/15` genres, `min q = 0.2110`) confirm medians stay flat (`$10–$15`) everywhere. Even `India` (`2.2×` sample size, `234` payers = `$34,204.13`) has an indistinguishable High-Spender rate (`17.52%` vs. `15.77%`, Fisher `p = 0.5134`).
+3. **Device Gap Is Negligible (`iOS` vs. `Android`):** Mann-Whitney yields `p = 0.0496`, but **Cliff's Delta = `0.0433` (negligible)**, median difference is `+$1.27` (`95% CI: [$0.35, $2.16]`), and the mean difference bootstrap 95% CI (`[-$17.82, +$51.04]`) crosses zero.
+4. **Playtime & Static Demographics Do Not Predict Spend:** Total playtime (`SessionCount × AverageSessionLength`) is uniform across Minnow (`186.7m`), Dolphin (`186.4m`), and Whale (`172.0m`, `p = 0.7759`). Over `54%` (`1,570 / 2,888`) first purchase on Days `15–30`, yet High-Spender share remains flat (`12.0%–17.9%`). 5-fold CV `ROC-AUC` is `0.5119` (Logit) and `0.4955` (RF); Ridge `R² = -0.0329`.
+5. **Three Data & Compliance Flags:** `2025-08` is a 13-day partial month (`$1,183.50/day` normal run-rate); `383` rows exhibit cross-OS payment leakage (`214` Apple Pay on Android, `169` Google Pay on iOS, `Chi2 p = 0.926`); and `318` minor payers aged `13–17` generate `$39,472.41` (`13.32%`), including `9` minor Whales (`$25,623.04`).
 
 <details>
-<summary>Detailed Statistical Test Summary & Method-Fit Exclusions</summary>
+<summary>Method-Fit Discipline: Explicitly Skipped Methods</summary>
 
-| Test / Diagnostic | Scope | Statistic | p-value / Effect | Decision |
-|---|---|---|---|---|
-| Kruskal-Wallis (`Spend ~ Country`) | `27` countries | `H = 34.96` | `p = 0.1126` | No significant country effect |
-| Kruskal-Wallis (`Spend ~ GameGenre`) | `15` genres | `H = 10.31` | `p = 0.7391` | No significant genre effect |
-| Kruskal-Wallis (`Spend ~ Gender`) | `3` genders | `H = 0.75` | `p = 0.6887` | No significant gender effect |
-| Kruskal-Wallis (`Spend ~ PaymentMethod`) | `7` methods | `H = 3.35` | `p = 0.7644` | No significant payment effect |
-| Mann-Whitney U (`iOS` vs `Android`) | `1,166` vs `1,666` | `U = 1,013,331.5` | `p = 0.0496`, `δ = 0.043` | Negligible practical effect |
-| Kruskal-Wallis (`Jan–Jul 2025` full months) | `7` months | `H = 4.74` | `p = 0.5776` | Stable monthly spend distribution |
-
-*Explicitly Skipped Methods (Method-Fit Discipline):* **Kitagawa Mix-Shift** (no meaningful aggregate rate gap across balanced subgroups), **STL / ACF Time-Series** (only 7 complete monthly snapshots of `LastPurchaseDate`, below the 12–24 period minimum), **BG/NBD + Gamma-Gamma CLV** (cross-sectional snapshot without individual repeat-order history), and **K-Means Clustering** (spend tiers already cleanly partition non-overlapping uniform intervals).
+- **Kitagawa Mix-Shift Decomposition:** Skipped — no meaningful aggregate rate gap across balanced subgroups (`p > 0.13` across segment proportions).
+- **STL / ACF Time-Series:** Skipped — only `7` complete monthly buckets of `LastPurchaseDate` (`Jan–Jul 2025`), below the `12–24` period minimum.
+- **BG/NBD + Gamma-Gamma CLV / Survival:** Skipped — cross-sectional player snapshot without repeat-order transaction logs.
+- **K-Means Clustering:** Skipped — `SpendingSegment` already partitions bounded, non-overlapping spend tiers (`Minnow $0–20`, `Dolphin $20.53–497.91`, `Whale $608.21–4,964.45`).
 
 </details>
 
@@ -121,19 +103,19 @@ Key forensic flags identified before modeling:
 |---|---|
 | ![Top 10 countries and game genres comparing Whale-inflated mean spend against flat medians with zero BH-FDR significant groups](reports/figures/03_country_genre_mean_vs_median_trap.png) | ![Monthly revenue bars from Jan to Aug 2025 with hatched 13-day August partial month and steady daily run-rate line](reports/figures/04_monthly_runrate_and_partial_aug.png) |
 
-| Telemetry Cross-OS Leakage & Minor Compliance Risk | |
+| Telemetry Cross-OS Leakage & Minor Compliance Risk | Playtime Equality & Conversion Day Timing |
 |---|---|
-| ![Device vs PaymentMethod heatmap exposing 214 Apple Pay on Android and 169 Google Pay on iOS alongside $39,472 under-18 minor spend](reports/figures/05_telemetry_audit_and_minor_risk.png) | **Key Takeaway:** Fix event & payment-channel logging, gate minor high-spend exposure (`9` Whales aged `13–17`), and instrument gameplay progression events before building predictive Whale models. |
+| ![Device vs PaymentMethod heatmap exposing 214 Apple Pay on Android and 169 Google Pay on iOS alongside $39,472 under-18 minor spend](reports/figures/05_telemetry_audit_and_minor_risk.png) | ![Total playtime boxplot across tiers showing equal median hours and bar chart showing 54% of payers convert in Days 15 to 30](reports/figures/06_playtime_and_conversion_timing.png) |
 
 ---
 
 ## Deliverables & Documentation
 
-- **Power BI Project (`.pbip` + TMDL + 3-Page Vietnamese PBIR):** [MobileGameIAP.pbip](bi/powerbi_project/MobileGameIAP.pbip)
+- **Power BI Project (`.pbip` + TMDL + 3-Page App-Shell PBIR):** [MobileGameIAP.pbip](bi/powerbi_project/MobileGameIAP.pbip)
 - **Vietnamese Executive Report (`.docx`):** [Mobile_Game_IAP_Analysis_VI.docx](reports/Mobile_Game_IAP_Analysis_VI.docx)
 - **KPI Framework & Driver Tree:** [kpi_framework.md](docs/kpi_framework.md)
 - **Data Lineage & Cleaning Audit:** [data_lineage_and_cleaning.md](docs/data_lineage_and_cleaning.md)
-- **Machine-Readable Audit & Summaries:** [analysis_summary.json](reports/outputs/analysis_summary.json), [data_quality_audit.json](reports/outputs/data_quality_audit.json), [segment_summary.csv](reports/outputs/segment_summary.csv)
+- **Machine-Readable Audit & Summaries:** [analysis_summary.json](reports/outputs/analysis_summary.json), [data_quality_audit.json](reports/outputs/data_quality_audit.json), [segment_summary.csv](reports/outputs/segment_summary.csv), [first_purchase_timing.csv](reports/outputs/first_purchase_timing.csv)
 
 ---
 
@@ -141,12 +123,13 @@ Key forensic flags identified before modeling:
 
 ```text
 Mobile Game In-App Purchases/
+├── .github/workflows/ci.yml
 ├── bi/
 │   └── powerbi_project/
 │       ├── data/                                   # Gold Star Schema CSVs (en-US UTF-8)
 │       ├── MobileGameIAP.pbip                      # Power BI Desktop entry point
 │       ├── MobileGameIAP.SemanticModel/            # Official TMDL exported via Power BI MCP
-│       └── MobileGameIAP.Report/                   # 3 Desktop Vietnamese pages (1280×720)
+│       └── MobileGameIAP.Report/                   # 3-page App-Shell PBIR + CanvasBg SVGs
 ├── data/
 │   └── processed/
 │       └── iap_clean.csv
@@ -159,11 +142,13 @@ Mobile Game In-App Purchases/
 │   │   ├── 02_spend_distribution_skew_by_tier.png
 │   │   ├── 03_country_genre_mean_vs_median_trap.png
 │   │   ├── 04_monthly_runrate_and_partial_aug.png
-│   │   └── 05_telemetry_audit_and_minor_risk.png
+│   │   ├── 05_telemetry_audit_and_minor_risk.png
+│   │   └── 06_playtime_and_conversion_timing.png
 │   ├── outputs/
 │   │   ├── analysis_summary.json
 │   │   ├── country_breakdown.csv
 │   │   ├── data_quality_audit.json
+│   │   ├── first_purchase_timing.csv
 │   │   ├── gamegenre_breakdown.csv
 │   │   ├── monthly_runrate.csv
 │   │   └── segment_summary.csv
@@ -189,16 +174,15 @@ Mobile Game In-App Purchases/
 ## Quickstart & Reproduction
 
 ```powershell
-# 1. Run full cleaning, statistical forensics, and reconciliation pipeline
+# 1. Run cleaning, statistical forensics, and reconciliation pipeline
 $env:PYTHONPATH = "src"
 python -m iap_analytics.pipeline
 
-# 2. Regenerate all 5 executive 200-DPI charts
+# 2. Regenerate all 6 executive 200-DPI charts
 python -m iap_analytics.charts
 
-# 3. Rebuild Vietnamese executive DOCX report & Power BI PBIR
+# 3. Rebuild Vietnamese executive DOCX report
 python -m iap_analytics.report_vi
-python -m iap_analytics.pbi_build_report
 
 # 4. Run automated reconciliation & statistical tests
 python -m pytest -v

@@ -17,7 +17,6 @@ from docx.shared import Inches, Pt, RGBColor
 
 NAVY = RGBColor(27, 54, 93)
 SLATE = RGBColor(100, 116, 139)
-CRIMSON = RGBColor(185, 58, 0)
 DARK_TEXT = RGBColor(30, 41, 59)
 
 
@@ -79,7 +78,7 @@ def _add_page_number_footer(doc: Document) -> None:
     footer = section.footer
     p = footer.paragraphs[0]
     p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    r1 = p.add_run("Bùi Nhất Phong (bnphongdata) | Mobile Game IAP Executive Analysis  |  Trang ")
+    r1 = p.add_run("Bùi Nhất Phong (bnphongdata) | Mobile Game IAP Analysis  |  Trang ")
     r1.font.size = Pt(8.5)
     r1.font.color.rgb = SLATE
     fld = OxmlElement("w:fldSimple")
@@ -108,7 +107,7 @@ def build_vietnamese_report(
     doc = Document()
     doc.core_properties.author = "Bùi Nhất Phong"
     doc.core_properties.title = "Báo Cáo Phân Tích Dữ Liệu Giao Dịch In-App Purchase (Mobile Game)"
-    doc.core_properties.subject = "Mobile Game IAP Revenue Concentration, Telemetry Audit & Player Spend"
+    doc.core_properties.subject = "Mobile Game IAP Revenue Concentration, Telemetry Audit & Conversion Timing"
 
     style = doc.styles["Normal"]
     style.font.name = "Calibri"
@@ -127,7 +126,6 @@ def build_vietnamese_report(
 
     _add_page_number_footer(doc)
 
-    # Title Banner
     t = doc.add_paragraph()
     t.paragraph_format.space_after = Pt(2)
     tr = t.add_run("PHÂN TÍCH DỮ LIỆU GIAO DỊCH IN-APP PURCHASE (MOBILE GAME)")
@@ -138,50 +136,49 @@ def build_vietnamese_report(
     sub = doc.add_paragraph()
     sub.paragraph_format.space_after = Pt(10)
     sr = sub.add_run(
-        "Đánh giá cơ cấu doanh thu, kiểm định chênh lệch giữa các nhóm người chơi và kiểm tra chất lượng dữ liệu\n"
-        f"Tác giả: Bùi Nhất Phong (bnphongdata)  |  Phạm vi dữ liệu: {audit['raw_rows']:,} người chơi "
+        "Cơ cấu doanh thu, kiểm định thống kê đa nhóm, thời lượng chơi & kiểm toán chất lượng dữ liệu\n"
+        f"Tác giả: Bùi Nhất Phong (bnphongdata)  |  Phạm vi: {audit['raw_rows']:,} người chơi "
         f"({audit['date_min']} đến {audit['date_max']})"
     )
     sr.font.size = Pt(10)
     sr.font.color.rgb = SLATE
 
-    # 1. Tóm tắt cho Ban Điều Hành
+    # 1. BLUF
     _add_heading(doc, "1. Tóm Tắt Dành Cho Ban Điều Hành (BLUF)", level=1)
     p1 = doc.add_paragraph(
         f"Tổng doanh thu ghi nhận từ {s['kpi_overview']['paying_players_with_amount']:,} người chơi có phát sinh dữ liệu mua hàng "
         f"đạt ${s['kpi_overview']['total_revenue_usd']:,.2f} (còn {s['kpi_overview']['missing_purchase_records']} hồ sơ bị thiếu toàn bộ thông tin mua hàng). "
-        "Doanh thu phụ thuộc rất nặng vào nhóm chi tiêu lớn: chỉ 63 người chơi Whale (2,18% số người trả tiền) đã mang về "
+        "Doanh thu phụ thuộc rất lớn vào nhóm chi tiêu cao: chỉ 63 tài khoản Whale (2,18% số người trả tiền) mang về "
         "$175,583.14 — tương đương 59,27% tổng doanh thu. Trong khi đó, 2,433 người chơi Minnow (84,25%) chỉ đóng góp 8,23% ($24,387.37)."
     )
     p1.paragraph_format.space_after = Pt(6)
 
     p2 = doc.add_paragraph(
-        "Điểm quan trọng nhất khi kiểm định thống kê: mức chi tiêu trung bình theo quốc gia (như Afghanistan $227.54) hay thể loại game "
-        "(như Racing $160.24) trông có vẻ vượt trội chỉ vì có vài tài khoản Whale rơi ngẫu nhiên vào đó. Khi kiểm tra bằng các phép thử "
-        "phi tham số và hiệu chỉnh đa kiểm định (Benjamini-Hochberg FDR), không có quốc gia nào (0/27) hay thể loại nào (0/15) tạo ra sự "
-        "khác biệt có ý nghĩa thống kê. Tương tự, mô hình dự đoán từ tuổi, giới tính, thiết bị và số phiên chơi cho điểm ROC-AUC ~0.49–0.51 "
-        "(tương đương đoán ngẫu nhiên). Điều này chứng minh bộ dữ liệu nhân khẩu học hiện tại không đủ để tìm ra Whale — doanh nghiệp cần "
-        "bổ sung nhật ký hành vi trong game thay vì nhắm quảng cáo mù theo quốc gia hay thể loại."
+        "Khi kiểm định thống kê nghiêm ngặt, mức chi tiêu trung bình cao ở một vài quốc gia (Afghanistan $227.54) hay thể loại "
+        "(Racing $160.24) chỉ là kết quả ngẫu nhiên của vài Whale. Phép kiểm phi tham số và hiệu chỉnh đa kiểm định (Benjamini-Hochberg FDR) "
+        "xác nhận không có quốc gia nào (0/27) hay thể loại nào (0/15) khác biệt thực sự. Thời lượng chơi tổng (SessionCount × AverageSessionLength) "
+        "cũng gần như giống hệt giữa Whale, Dolphin và Minnow (trung vị 172–187 phút, p = 0.776), và mô hình 5-fold CV cho ROC-AUC ~0.50–0.51. "
+        "Doanh nghiệp cần gắn nhật ký sự kiện trong game để nhận diện người có xu hướng chi lớn thay vì nhắm quảng cáo theo nhân khẩu học."
     )
     p2.paragraph_format.space_after = Pt(8)
 
-    # KPI Summary Table
     _add_table(
         doc,
-        ["Chỉ số chính", "Giá trị xác thực", "Ý nghĩa thực tế cho vận hành"],
+        ["Chỉ số chính", "Giá trị xác thực", "Ý nghĩa vận hành"],
         [
-            ["Tổng số hồ sơ người chơi", f"{audit['raw_rows']:,}", "2,888 có dữ liệu chi tiêu + 136 thiếu toàn bộ 4 cột giao dịch"],
-            ["Tổng doanh thu ghi nhận", f"${s['kpi_overview']['total_revenue_usd']:,.2f}", "Tính trên 2,888 người có số tiền mua hàng (không điền 0 vào 136 dòng thiếu)"],
-            ["Chi tiêu Trung vị vs. Trung bình", "$11.98 vs. $102.58", "Trung bình bị kéo lên gấp 8.56 lần bởi nhóm Whale (Độ lệch Skew = 7.70)"],
-            ["Hệ số tập trung Gini", f"{s['kpi_overview']['gini_coefficient']:.4f}", "Mức độ tập trung cực cao: Top 10% người chơi nắm 85.56% doanh thu"],
-            ["Tốc độ doanh thu ngày (Jan–Aug)", "$1,126 – $1,698/ngày", "Tháng 8 ($15.4k) chỉ mới ghi nhận 13 ngày đầu, tốc độ ngày ($1,184/d) vẫn ổn định"],
-            ["Tài khoản dưới 18 tuổi (13–17)", "318 người trả tiền ($39,472)", "Chiếm 13.32% doanh thu, gồm 9 Whale vị thành niên chi tới $25,623 (max $4,932)"],
+            ["Tổng số hồ sơ người chơi", f"{audit['raw_rows']:,}", "2,888 có giao dịch + 136 thiếu toàn bộ 4 cột mua hàng"],
+            ["Tổng doanh thu ghi nhận", f"${s['kpi_overview']['total_revenue_usd']:,.2f}", "Tính trên 2,888 người trả tiền (không điền 0 vào dòng thiếu)"],
+            ["Trung vị vs. Trung bình", "$11.98 vs. $102.58", "Trung bình bị kéo gấp 8.56× bởi nhóm Whale (Skew = 7.70)"],
+            ["Hệ số tập trung Gini", f"{s['kpi_overview']['gini_coefficient']:.4f}", "Top 10% người chơi nắm giữ 85.56% doanh thu"],
+            ["Thời lượng chơi trung vị", "185.4 phút", "Đồng đều giữa Minnow (186.7m), Dolphin (186.4m), Whale (172.0m)"],
+            ["Tốc độ doanh thu ngày", "$1,126 – $1,698/ngày", "Tháng 8 ($15.4k) chỉ mới có 13 ngày, tốc độ $1,184/ngày ổn định"],
+            ["Nhóm dưới 18 tuổi (13–17)", "318 người trả tiền ($39,472)", "13.32% doanh thu, gồm 9 Whale vị thành niên chi $25,623"],
         ],
-        col_widths=[2.0, 1.5, 3.4],
+        col_widths=[1.95, 1.55, 3.4],
     )
     doc.add_paragraph()
 
-    # 2. Cơ cấu phân tầng
+    # 2. Phân tầng & Tập trung
     _add_heading(doc, "2. Mất Cân Đối Doanh Thu & Bẫy Trung Bình", level=1)
     seg_rows = []
     for _, r in seg_df.iterrows():
@@ -197,7 +194,7 @@ def build_vietnamese_report(
         )
     _add_table(
         doc,
-        ["Phân khúc", "Số người trả tiền", "Doanh thu (Tỷ trọng)", "Trung vị", "Trung bình", "Biên độ chi tiêu"],
+        ["Phân khúc", "Người trả tiền", "Doanh thu (Tỷ trọng)", "Trung vị", "Trung bình", "Biên độ chi tiêu"],
         seg_rows,
         col_widths=[0.9, 1.25, 1.6, 0.85, 0.9, 1.4],
     )
@@ -205,91 +202,75 @@ def build_vietnamese_report(
 
     _add_bullet(
         doc,
-        "Rủi ro mất khách hàng VIP: ",
-        "Top 1% (29 người) đóng góp 39.09% doanh thu ($115,796.90) và Top 2% (58 người) nắm 58.00%. Chỉ cần mất 5–10 tài khoản Whale "
-        "mà không có lớp Dolphin kế cận sẽ làm doanh thu tháng hụt ngay lập tức.",
+        "Rủi ro phụ thuộc nhóm VIP: ",
+        "Top 1% (29 người) nắm 39.09% doanh thu ($115,796.90) và Top 2% (58 người) nắm 58.00%. Mất một số ít Whale sẽ làm hụt doanh thu ngay lập tức.",
     )
     _add_bullet(
         doc,
-        "Ba dải chi tiêu tách biệt hoàn toàn: ",
-        "Minnow nằm gọn trong $0.00–$20.00, Dolphin trong $20.53–$497.91 và Whale trong $608.21–$4,964.45 (không có giá trị bất thường "
-        "nội bộ trong từng phân khúc). Vì vậy không được phép loại bỏ các điểm >$42.95 như nhiễu — đó là 91.77% doanh thu thật.",
+        "Ba phân khúc tách biệt rõ ràng: ",
+        "Minnow ($0.00–$20.00), Dolphin ($20.53–$497.91) và Whale ($608.21–$4,964.45) không chồng lấn và có 0 giá trị ngoại lai nội bộ (MAD). Không được xóa các điểm >$42.95 vì đó là 91.77% doanh thu thật.",
     )
-
     doc.add_picture(str(fig_dir / "01_revenue_pareto_concentration.png"), width=Inches(6.6))
     doc.add_picture(str(fig_dir / "02_spend_distribution_skew_by_tier.png"), width=Inches(6.6))
 
-    # 3. Kiểm định Quốc gia, Thể loại, Thiết bị
-    _add_heading(doc, "3. Kiểm Định Chênh Lệch: Quốc Gia, Thể Loại, Thiết Bị & Thời Gian", level=1)
+    # 3. Kiểm định Quốc gia, Thể loại, Thiết bị & Thời lượng chơi
+    _add_heading(doc, "3. Kiểm Định Theo Nhóm, Thời Lượng Chơi & Thời Điểm Mua Đầu", level=1)
     _add_bullet(
         doc,
-        "Quốc gia & Thể loại không tạo khác biệt thật: ",
-        "Kiểm định Kruskal-Wallis trên mức chi tiêu cho p = 0.113 (Quốc gia) và p = 0.739 (Thể loại). Sau khi hiệu chỉnh đa kiểm định "
-        "Benjamini-Hochberg FDR trên toàn bộ 27 quốc gia và 15 thể loại, tỷ lệ Dolphin+Whale không có nhóm nào đạt ngưỡng ý nghĩa "
-        "(min q = 0.311 và 0.211). Mức trung vị giữa các nước đều quanh $10–$15.",
+        "Quốc gia & Thể loại không tạo khác biệt có ý nghĩa: ",
+        "Kruskal-Wallis cho p = 0.113 (Quốc gia) và p = 0.739 (Thể loại); Benjamini-Hochberg FDR cho 0/27 quốc gia (min q = 0.311) và 0/15 thể loại (min q = 0.211). Dù Ấn Độ có lượng người dùng gấp ~2.2 lần các nước khác (234 người mua, $34,204), tỷ lệ Dolphin+Whale (17.52%) vẫn tương đương phần còn lại (15.77%, Fisher p = 0.513).",
     )
     _add_bullet(
         doc,
-        "iOS nhỉnh hơn Android không đáng kể: ",
-        "Dù kiểm định Mann-Whitney cho p = 0.0496, mức độ ảnh hưởng Cliff's Delta chỉ là 0.043 (rất nhỏ, gần như bằng 0). "
-        "Chênh lệch trung vị chỉ +$1.27 ($12.84 vs. $11.57), còn khoảng tin cậy 95% của chênh lệch trung bình [-$17.82, +$51.04] cắt qua 0.",
+        "Thiết bị iOS vs. Android gần như tương đương: ",
+        "Dù Mann-Whitney p = 0.0496, mức độ ảnh hưởng Cliff's Delta chỉ là 0.043 (rất nhỏ), chênh lệch trung vị +$1.27 và khoảng tin cậy 95% của chênh lệch trung bình [-$17.82, +$51.04] cắt qua 0.",
     )
     _add_bullet(
         doc,
-        "Nhân khẩu học & số phiên chơi không dự đoán được người chi mạnh: ",
-        "Tương quan Spearman giữa số tiền mua hàng với Tuổi (-0.006), Số phiên (+0.007), Thời lượng phiên (-0.009) và Số ngày tới lần mua "
-        "đầu tiên (+0.009) đều gần bằng 0. Kiểm tra chéo 5-fold bằng Logistic Regression (ROC-AUC = 0.5136) và Random Forest (ROC-AUC = 0.4910) "
-        "cho thấy không thể dự đoán Dolphin/Whale từ các chỉ số tổng hợp hiện có.",
+        "Thời lượng chơi không quyết định mức chi & 54% mua sau ngày 14: ",
+        "Tổng thời gian chơi trung vị của Minnow (186.7 phút), Dolphin (186.4 phút) và Whale (172.0 phút) không khác biệt (Kruskal p = 0.776; Spearman rho = -0.009). Ngoài ra, 54.4% người mua (1,570/2,888) giao dịch lần đầu vào ngày 15–30 (chiếm 53.1% doanh thu), nhưng tỷ lệ Dolphin+Whale ổn định quanh 12%–18% ở mọi mốc thời gian.",
     )
     _add_bullet(
         doc,
-        "Tháng 8/2025 giảm chỉ vì dữ liệu mới chốt đến ngày 13/08: ",
-        f"7 tháng đủ ngày (Jan–Jul) đạt $33.4k–$50.9k/tháng (Kruskal p = 0.578). Tháng 8 ghi nhận ${monthly_df.iloc[-1]['total_revenue_usd']:,.2f} "
-        f"trong 13 ngày, tương đương tốc độ ${monthly_df.iloc[-1]['daily_run_rate_usd']:,.2f}/ngày — hoàn toàn bình thường so với đầu năm.",
+        "Tháng 8/2025 giảm do mới ghi nhận đến ngày 13/08: ",
+        f"7 tháng đủ ngày (Jan–Jul) ổn định ($33.4k–$50.9k, Kruskal p = 0.578). Tháng 8 đạt ${monthly_df.iloc[-1]['total_revenue_usd']:,.2f} trong 13 ngày, tương đương ${monthly_df.iloc[-1]['daily_run_rate_usd']:,.2f}/ngày — bình thường so với đầu năm.",
     )
-
     doc.add_picture(str(fig_dir / "03_country_genre_mean_vs_median_trap.png"), width=Inches(6.6))
     doc.add_picture(str(fig_dir / "04_monthly_runrate_and_partial_aug.png"), width=Inches(6.6))
+    doc.add_picture(str(fig_dir / "06_playtime_and_conversion_timing.png"), width=Inches(6.6))
 
-    # 4. Kiểm toán dữ liệu & Rủi ro pháp lý
-    _add_heading(doc, "4. Cảnh Báo Chất Lượng Dữ Liệu & Tuân Thủ Tài Khoản Dưới 18 Tuổi", level=1)
+    # 4. Kiểm toán dữ liệu & Tuân thủ
+    _add_heading(doc, "4. Cảnh Báo Chất Lượng Dữ Liệu & Tuổi Vị Thành Niên", level=1)
     _add_bullet(
         doc,
-        "Lỗ hổng ghi nhận thanh toán theo hệ điều hành: ",
-        f"Có {audit['android_apple_pay_count']} giao dịch Apple Pay gắn trên thiết bị Android và {audit['ios_google_pay_count']} giao dịch "
-        f"Google Pay gắn trên iOS (kiểm định Chi-square p = {audit['device_payment_chi2_p']:.3f} — hai biến độc lập hoàn toàn). Cần kiểm tra "
-        "lại việc gộp giao dịch web-store hoặc quy trình sinh dữ liệu mẫu trước khi báo cáo tỷ lệ theo kênh thanh toán.",
+        "Lệch kênh thanh toán theo hệ điều hành: ",
+        f"Ghi nhận {audit['android_apple_pay_count']} giao dịch Apple Pay trên Android và {audit['ios_google_pay_count']} Google Pay trên iOS (Chi-square p = {audit['device_payment_chi2_p']:.3f}). Cần tách log thanh toán Web-shop khỏi Store hoặc rà soát lại pipeline thu thập dữ liệu.",
     )
     _add_bullet(
         doc,
-        "136 hồ sơ thiếu đồng loạt 4 trường mua hàng: ",
-        "111 Minnow, 20 Dolphin và 5 Whale bị trống cả số tiền, ngày mua đầu, ngày mua cuối và phương thức thanh toán. Cần đối soát với log "
-        "cổng thanh toán (Apple/Google/Stripe) để tránh thất thoát ghi nhận doanh thu.",
+        "136 hồ sơ thiếu đồng loạt 4 cột mua hàng: ",
+        "111 Minnow, 20 Dolphin và 5 Whale bị trống toàn bộ số tiền, ngày mua và phương thức thanh toán — cần đối soát với log cổng thanh toán.",
     )
     _add_bullet(
         doc,
-        "Rủi ro hoàn tiền & quy định bảo vệ trẻ em (13–17 tuổi): ",
-        f"Nhóm tuổi 13–17 có {s['minor_compliance_risk']['minor_payers']} người trả tiền, tạo ra ${s['minor_compliance_risk']['minor_revenue_usd']:,.2f} "
-        f"(13.32% doanh thu), trong đó có tới 9 Whale dưới 18 tuổi chi tổng cộng ${s['minor_compliance_risk']['minor_whale_revenue_usd']:,.2f} "
-        f"(cao nhất ${s['minor_compliance_risk']['minor_whale_max_usd']:,.2f}) bằng thẻ tín dụng, thẻ ghi nợ và cước viễn thông. "
-        "Đây là rủi ro lớn về khiếu nại hoàn tiền (chargeback) và quy định của App Store / Google Play.",
+        "Rủi ro hoàn tiền với tài khoản 13–17 tuổi: ",
+        f"Nhóm tuổi 13–17 có {s['minor_compliance_risk']['minor_payers']} người trả tiền ($39,472.41, chiếm 13.32% doanh thu), gồm 9 Whale vị thành niên chi ${s['minor_compliance_risk']['minor_whale_revenue_usd']:,.2f} (cao nhất ${s['minor_compliance_risk']['minor_whale_max_usd']:,.2f}).",
     )
-
     doc.add_picture(str(fig_dir / "05_telemetry_audit_and_minor_risk.png"), width=Inches(6.6))
 
-    # 5. Kết luận & Những việc cần làm
+    # 5. Kết luận & Việc cần làm
     _add_heading(doc, "5. Kết Luận & Những Việc Cần Làm", level=1)
     actions = [
-        ("Ngừng dồn ngân sách quảng cáo theo bảng xếp hạng trung bình quốc gia/thể loại: ",
-         "Không tăng ngân sách vào Afghanistan hay Racing chỉ dựa trên doanh thu trung bình, vì chênh lệch hiện tại là ngẫu nhiên do vài Whale. Thay vào đó, giữ phân bổ UA theo quy mô người dùng và chi phí CPI thực tế."),
-        ("Gắn thêm tracking hành vi chi tiết trong game (Event-Level Telemetry): ",
-         "Vì tuổi, giới tính, thiết bị và số phiên tổng không dự đoán được người chi mạnh, đội kỹ thuật cần thu thập chuỗi sự kiện trước lúc mua (mức kẹt ải, số lần hết tài nguyên, tương tác bang hội, số lần mở cửa hàng)."),
-        ("Thiết kế lộ trình nâng cấp từ Minnow lên Dolphin ($20–$100): ",
-         "84.25% người chơi đang dừng ở mức trung vị $10.09. Thử nghiệm gói Starter/Battle Pass giá $19.99–$29.99 có giá trị cao để dịch chuyển 5–10% Minnow lên nhóm Dolphin, giảm sự lệ thuộc 59.3% vào nhóm Whale."),
-        ("Siết kiểm soát thanh toán cho tài khoản 13–17 tuổi & sửa lỗi đồng bộ log: ",
-         "Áp dụng hạn mức chi tiêu ngày/tháng hoặc bước xác nhận phụ huynh cho nhóm dưới 18 tuổi; đồng thời vá lỗi thiếu 136 bản ghi giao dịch và tách riêng nguồn thanh toán Web-shop khỏi In-App Store."),
-        ("Kiểm chứng hiệu quả bằng thử nghiệm nhóm đối chứng (Holdout 10–15%): ",
-         "Khi tung gói nâng cấp Dolphin hoặc chương trình chăm sóc VIP cho Whale, luôn giữ lại 10–15% người dùng đối chứng ngẫu nhiên (kiểm tra cân bằng mẫu SRM p > 0.01) để đo doanh thu tăng thêm ròng trước khi mở rộng toàn bộ."),
+        ("Ngừng dồn ngân sách quảng cáo theo Mean quốc gia/thể loại: ",
+         "Không tăng chi vào Afghanistan hay Racing chỉ dựa trên doanh thu trung bình; phân bổ theo quy mô người dùng và chi phí CPI thực tế."),
+        ("Thu thập Event Telemetry chi tiết trước thời điểm mua: ",
+         "Ghi nhận các sự kiện hành vi (điểm kẹt ải, hết tài nguyên, vào shop, hoạt động bang hội) vì tuổi, giới tính, thiết bị và tổng số giờ chơi hiện không dự đoán được Whale."),
+        ("Thử nghiệm gói nâng cấp Minnow → Dolphin ($19.99–$29.99): ",
+         "Tập trung kích hoạt lại nhóm Minnow sau ngày 14 bằng ưu đãi nâng cấp có giá trị cao để giảm phụ thuộc 59.3% vào nhóm Whale."),
+        ("Siết kiểm soát thanh toán cho nhóm 13–17 tuổi & vá lỗi log: ",
+         "Áp dụng hạn mức/xác nhận phụ huynh cho người dùng dưới 18 tuổi; đối soát 136 bản ghi thiếu giao dịch và tách biệt kênh Web-shop khỏi Store."),
+        ("Kiểm chứng mọi thay đổi bằng nhóm đối chứng Holdout 10–15%: ",
+         "Giữ lại 10–15% người chơi đối chứng ngẫu nhiên (kiểm tra cân bằng mẫu SRM p > 0.01) để đo doanh thu tăng thêm ròng trước khi áp dụng diện rộng."),
     ]
     for lead, body in actions:
         _add_bullet(doc, lead, body)
@@ -299,5 +280,4 @@ def build_vietnamese_report(
 
 
 if __name__ == "__main__":
-    out = build_vietnamese_report()
-    print("Generated:", out)
+    print("Generated:", build_vietnamese_report())

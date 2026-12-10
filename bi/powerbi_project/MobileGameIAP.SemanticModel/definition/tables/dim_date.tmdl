@@ -15,7 +15,12 @@ table dim_date
 		isUnique
 		formatString: yyyy-MM-dd
 		lineageTag: 6f9304e9-04d8-4ce5-a60f-cbb98bed8ac5
+		summarizeBy: none
 		sourceColumn: full_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
 
 	column year_month
 		dataType: string

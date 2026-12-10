@@ -27,9 +27,9 @@
   "partial_month_aug2025_rows": 175,
   "android_apple_pay_count": 214,
   "ios_google_pay_count": 169,
-  "device_payment_chi2_p": 0.9262557363100601,
+  "device_payment_chi2_p": 0.926256,
   "mad_outliers_overall_count": 429,
   "mad_outliers_within_segment_count": 0,
   "total_revenue_usd": 296259.31,
-  "pii_status": "PASS - UserID is anonymous UUIDv4; no name, email, phone, or address columns present."
+  "pii_status": "PASS - UserID is anonymous UUIDv4; zero direct PII columns."
 }

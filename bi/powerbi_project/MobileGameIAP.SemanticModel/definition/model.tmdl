@@ -9,6 +9,10 @@ model MobileGameIAP
 
 annotation PBI_ProTooling = ["MCP-PBIModeling"]
 
+annotation PBI_QueryOrder = ["DataFolder","dim_segment","dim_country","dim_genre","dim_payment","dim_device","dim_age_group","dim_date","fact_player_iap"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
 ref table dim_segment
 ref table dim_country
 ref table dim_genre
@@ -17,4 +21,6 @@ ref table dim_device
 ref table dim_age_group
 ref table dim_date
 ref table fact_player_iap
+
+ref cultureInfo en-US
 

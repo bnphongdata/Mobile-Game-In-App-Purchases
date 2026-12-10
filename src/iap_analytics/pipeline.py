@@ -58,7 +58,7 @@ def run_pipeline(
     df = pd.read_csv(raw_path, encoding="utf-8")
     raw_rows = int(len(df))
 
-    # 1. Explicit date & identifier validation
+    # 1. Explicit date & UUID validation
     parsed_dates = pd.to_datetime(df["LastPurchaseDate"], format="%Y-%m-%d", errors="coerce")
     invalid_nonnull_dates = int((df["LastPurchaseDate"].notna() & parsed_dates.isna()).sum())
     if invalid_nonnull_dates > 0:
@@ -66,11 +66,18 @@ def run_pipeline(
 
     uuid_valid = int(df["UserID"].astype(str).str.match(UUID_V4_PATTERN).sum())
 
-    # 2. Missingness & Data Quality Flags (preserve all rows; never silently drop or zero-fill)
+    # 2. Missingness, playtime & audit flags (preserve all 3,024 rows)
     df["has_purchase_record"] = df["InAppPurchaseAmount"].notna()
     df["demo_null_count"] = df[DEMO_COLS].isna().sum(axis=1)
     df["purchase_null_count"] = df[PURCHASE_COLS].isna().sum(axis=1)
     df["has_missing_demographics"] = df["demo_null_count"] > 0
+
+    df["TotalPlaytimeMin"] = (df["SessionCount"] * df["AverageSessionLength"]).round(2)
+    df["RevPerPlayHour"] = np.where(
+        df["has_purchase_record"] & (df["TotalPlaytimeMin"] > 0),
+        (df["InAppPurchaseAmount"] / (df["TotalPlaytimeMin"] / 60.0)).round(2),
+        np.nan,
+    )
 
     df["LastPurchaseDate_dt"] = parsed_dates
     df["YearMonth"] = parsed_dates.dt.to_period("M").astype(str)
@@ -85,18 +92,22 @@ def run_pipeline(
     ).astype(object)
     df.loc[df["Age"].isna(), "age_group"] = "Missing"
 
+    df["first_purchase_bucket"] = pd.cut(
+        df["FirstPurchaseDaysAfterInstall"],
+        bins=[-1, 0, 3, 7, 14, 30],
+        labels=["Day 0", "Days 1-3", "Days 4-7", "Days 8-14", "Days 15-30"],
+    ).astype(object)
+    df.loc[df["FirstPurchaseDaysAfterInstall"].isna(), "first_purchase_bucket"] = "Missing"
+
     df["is_platform_payment_mismatch"] = (
         (df["Device"] == "Android") & (df["PaymentMethod"] == "Apple Pay")
     ) | ((df["Device"] == "iOS") & (df["PaymentMethod"] == "Google Pay"))
-
     df["is_high_spender"] = df["SpendingSegment"].isin(["Dolphin", "Whale"])
 
-    # Clean categorical missing labels for reporting copies while keeping raw flags
     clean_df = df.copy()
     for col in ["Gender", "Country", "Device", "GameGenre", "PaymentMethod"]:
         clean_df[f"{col}_clean"] = clean_df[col].fillna("Missing")
 
-    # Overall & within-segment MAD outlier flags on payers
     payers_mask = clean_df["has_purchase_record"]
     clean_df["is_mad_outlier_overall"] = False
     clean_df["is_mad_outlier_within_segment"] = False
@@ -126,22 +137,25 @@ def run_pipeline(
         "missing_purchase_by_segment": {
             seg: int((missing_purch["SpendingSegment"] == seg).sum()) for seg in SEGMENT_ORDER
         },
-        "null_counts_raw": {col: int(df[col].isna().sum()) for col in df.columns if col in DEMO_COLS + PURCHASE_COLS},
+        "null_counts_raw": {col: int(df[col].isna().sum()) for col in DEMO_COLS + PURCHASE_COLS},
         "rows_with_any_missing_demo": int(df["has_missing_demographics"].sum()),
         "date_min": str(parsed_dates.min().date()),
         "date_max": str(parsed_dates.max().date()),
         "partial_month_aug2025_rows": int(df["is_partial_month_aug2025"].sum()),
         "android_apple_pay_count": int(((df["Device"] == "Android") & (df["PaymentMethod"] == "Apple Pay")).sum()),
         "ios_google_pay_count": int(((df["Device"] == "iOS") & (df["PaymentMethod"] == "Google Pay")).sum()),
-        "device_payment_chi2_p": float(
-            stats.chi2_contingency(
-                pd.crosstab(df["Device"].dropna(), df.loc[df["Device"].notna(), "PaymentMethod"].dropna())
-            )[1]
+        "device_payment_chi2_p": round(
+            float(
+                stats.chi2_contingency(
+                    pd.crosstab(df["Device"].dropna(), df.loc[df["Device"].notna(), "PaymentMethod"].dropna())
+                )[1]
+            ),
+            6,
         ),
         "mad_outliers_overall_count": int(clean_df["is_mad_outlier_overall"].sum()),
         "mad_outliers_within_segment_count": int(clean_df["is_mad_outlier_within_segment"].sum()),
         "total_revenue_usd": round(total_revenue, 2),
-        "pii_status": "PASS - UserID is anonymous UUIDv4; no name, email, phone, or address columns present.",
+        "pii_status": "PASS - UserID is anonymous UUIDv4; zero direct PII columns.",
     }
     with (out_dir / "data_quality_audit.json").open("w", encoding="utf-8") as f:
         json.dump(audit, f, indent=2, ensure_ascii=False)
@@ -162,7 +176,6 @@ def run_pipeline(
             "revenue_share_pct": round(rev_k / total_revenue * 100.0, 2),
         }
 
-    # Segment summary & reconciliation
     segment_rows = []
     for seg in SEGMENT_ORDER:
         all_seg = clean_df[clean_df["SpendingSegment"] == seg]
@@ -182,15 +195,15 @@ def run_pipeline(
                 "iqr_usd": round(seg_sum["iqr"], 2),
                 "min_usd": round(seg_sum["min"], 2),
                 "max_usd": round(seg_sum["max"], 2),
-                "median_sessions": round(float(all_seg["SessionCount"].median()), 2),
-                "median_session_length_min": round(float(all_seg["AverageSessionLength"].median()), 2),
+                "median_playtime_min": round(float(all_seg["TotalPlaytimeMin"].median()), 2),
+                "median_rev_per_hour_usd": round(float(pay_seg["RevPerPlayHour"].median()), 2),
                 "median_first_purchase_days": round(float(pay_seg["FirstPurchaseDaysAfterInstall"].median()), 2),
             }
         )
     segment_df = pd.DataFrame(segment_rows)
     segment_df.to_csv(out_dir / "segment_summary.csv", index=False)
 
-    # 5. Hypothesis Tests Across Dimensions
+    # 5. Hypothesis Tests & BH-FDR
     group_tests: dict[str, Any] = {}
     for col in ["Gender", "Device", "GameGenre", "PaymentMethod", "Country"]:
         valid = payers.dropna(subset=[col])
@@ -212,22 +225,21 @@ def run_pipeline(
             "cramers_v": round(cramers_v, 4),
         }
 
-    # Detailed iOS vs Android comparison
     ios_vals = payers.loc[payers["Device"] == "iOS", "InAppPurchaseAmount"].to_numpy()
     and_vals = payers.loc[payers["Device"] == "Android", "InAppPurchaseAmount"].to_numpy()
     device_mwu = mann_whitney_with_effect(ios_vals, and_vals)
     device_med_boot = bootstrap_diff_ci(ios_vals, and_vals, stat_fn=np.median, n_boot=3000, seed=42)
     device_mean_boot = bootstrap_diff_ci(ios_vals, and_vals, stat_fn=np.mean, n_boot=3000, seed=42)
 
-    # Spearman correlations with IAP Amount
     spearman_results = {}
-    for col in ["Age", "SessionCount", "AverageSessionLength", "FirstPurchaseDaysAfterInstall"]:
+    for col in ["Age", "SessionCount", "AverageSessionLength", "TotalPlaytimeMin", "FirstPurchaseDaysAfterInstall"]:
         sub = payers[[col, "InAppPurchaseAmount"]].dropna()
         rho, p_val = stats.spearmanr(sub[col], sub["InAppPurchaseAmount"])
         spearman_results[col] = {"rho": round(float(rho), 4), "p_value": round(float(p_val), 4)}
 
-    # BH-FDR across Country and GameGenre (High-Spender rate = Dolphin + Whale)
-    fdr_tables: dict[str, pd.DataFrame] = {}
+    play_groups = [g["TotalPlaytimeMin"].to_numpy() for _, g in payers.groupby("SpendingSegment")]
+    play_kw_h, play_kw_p = stats.kruskal(*play_groups)
+
     fdr_summary: dict[str, Any] = {}
     for col in ["Country", "GameGenre"]:
         sub = payers.dropna(subset=[col]).copy()
@@ -262,14 +274,13 @@ def run_pipeline(
         fdr_df["q_fdr"] = np.round(q_vals, 4)
         fdr_df["fdr_significant"] = rejected
         fdr_df.to_csv(out_dir / f"{col.lower()}_breakdown.csv", index=False)
-        fdr_tables[col] = fdr_df
         fdr_summary[col] = {
             "groups_tested": int(len(fdr_df)),
             "fdr_significant_count": int(rejected.sum()),
             "min_q_fdr": round(float(q_vals.min()), 4),
         }
 
-    # 6. Monthly Run-Rate Table (Jan-Jul full vs Aug partial)
+    # 6. Monthly Run-Rate Table
     monthly = (
         payers.groupby("YearMonth", as_index=False)
         .agg(
@@ -285,19 +296,40 @@ def run_pipeline(
         .sort_values("YearMonth")
     )
     monthly["days_observed"] = (monthly["max_date"] - monthly["min_date"]).dt.days + 1
-    monthly["daily_run_rate_usd"] = monthly["total_revenue_usd"] / monthly["days_observed"]
+    monthly["daily_run_rate_usd"] = (monthly["total_revenue_usd"] / monthly["days_observed"]).round(2)
     monthly["is_partial_month"] = monthly["YearMonth"] == "2025-08"
     monthly["total_revenue_usd"] = monthly["total_revenue_usd"].round(2)
     monthly["mean_usd"] = monthly["mean_usd"].round(2)
     monthly["median_usd"] = monthly["median_usd"].round(2)
-    monthly["daily_run_rate_usd"] = monthly["daily_run_rate_usd"].round(2)
     monthly.to_csv(out_dir / "monthly_runrate.csv", index=False)
 
     full_months = payers[payers["YearMonth"] < "2025-08"]
     full_month_groups = [g["InAppPurchaseAmount"].to_numpy() for _, g in full_months.groupby("YearMonth")]
     kw_months_h, kw_months_p = stats.kruskal(*full_month_groups)
 
-    # 7. Minor (Age < 18) Compliance Risk Summary
+    # 7. First Purchase Timing Buckets
+    day_order = ["Day 0", "Days 1-3", "Days 4-7", "Days 8-14", "Days 15-30"]
+    timing_df = (
+        payers.groupby("first_purchase_bucket", as_index=False)
+        .agg(
+            payers=("UserID", "count"),
+            whales=("SpendingSegment", lambda x: int((x == "Whale").sum())),
+            high_spenders=("is_high_spender", "sum"),
+            total_revenue_usd=("InAppPurchaseAmount", "sum"),
+            mean_usd=("InAppPurchaseAmount", "mean"),
+            median_usd=("InAppPurchaseAmount", "median"),
+        )
+    )
+    timing_df["order"] = timing_df["first_purchase_bucket"].map({k: i for i, k in enumerate(day_order)})
+    timing_df = timing_df.sort_values("order").drop(columns=["order"])
+    timing_df["revenue_share_pct"] = (timing_df["total_revenue_usd"] / total_revenue * 100.0).round(2)
+    timing_df["high_spender_rate_pct"] = (timing_df["high_spenders"] / timing_df["payers"] * 100.0).round(2)
+    timing_df["total_revenue_usd"] = timing_df["total_revenue_usd"].round(2)
+    timing_df["mean_usd"] = timing_df["mean_usd"].round(2)
+    timing_df["median_usd"] = timing_df["median_usd"].round(2)
+    timing_df.to_csv(out_dir / "first_purchase_timing.csv", index=False)
+
+    # 8. Minor Compliance Risk (13-17)
     minors_all = clean_df[clean_df["is_minor"]]
     minors_pay = payers[payers["is_minor"]]
     minor_whales = minors_pay[minors_pay["SpendingSegment"] == "Whale"]
@@ -315,9 +347,9 @@ def run_pipeline(
         "minor_whale_max_usd": round(float(minor_whales["InAppPurchaseAmount"].max()), 2),
     }
 
-    # 8. Cross-Validated Predictive Signal Check (Diagnostic)
+    # 9. Cross-Validated Predictive Signal Check
     feat_df = payers.copy()
-    num_cols = ["Age", "SessionCount", "AverageSessionLength", "FirstPurchaseDaysAfterInstall"]
+    num_cols = ["Age", "SessionCount", "AverageSessionLength", "TotalPlaytimeMin", "FirstPurchaseDaysAfterInstall"]
     cat_cols = ["Gender", "Country", "Device", "GameGenre", "PaymentMethod"]
     for c in num_cols:
         feat_df[c] = feat_df[c].fillna(feat_df[c].median())
@@ -379,10 +411,8 @@ def run_pipeline(
         "group_hypothesis_tests": group_tests,
         "fdr_summary": fdr_summary,
         "spearman_correlations": spearman_results,
-        "monthly_kruskal_jan_to_jul": {
-            "H": round(float(kw_months_h), 4),
-            "p_value": round(float(kw_months_p), 4),
-        },
+        "playtime_kruskal_across_segments": {"H": round(float(play_kw_h), 4), "p_value": round(float(play_kw_p), 4)},
+        "monthly_kruskal_jan_to_jul": {"H": round(float(kw_months_h), 4), "p_value": round(float(kw_months_p), 4)},
         "minor_compliance_risk": minor_summary,
         "cv_predictive_diagnostics": cv_diagnostics,
     }
