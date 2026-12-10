@@ -1,0 +1,58 @@
+table dim_date
+	lineageTag: 941d5156-3932-4681-9dd0-21a2abe60086
+	dataCategory: Time
+
+	column date_sk
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: d752a1b2-c6d1-464d-bc11-4b3008abbfd5
+		summarizeBy: none
+		sourceColumn: date_sk
+
+	column full_date
+		dataType: dateTime
+		isUnique
+		formatString: yyyy-MM-dd
+		lineageTag: 6f9304e9-04d8-4ce5-a60f-cbb98bed8ac5
+		sourceColumn: full_date
+
+	column year_month
+		dataType: string
+		lineageTag: 6718ce47-d86f-404d-babe-d162cf7b892b
+		sourceColumn: year_month
+
+	column Tháng
+		dataType: string
+		lineageTag: 0ae302f7-d207-4121-9dbb-eed37796995a
+		sourceColumn: month_label
+		sortByColumn: month_num
+
+	column month_num
+		dataType: int64
+		isHidden
+		lineageTag: 3d33ddff-706b-47a3-a10f-17f5d70a0106
+		summarizeBy: none
+		sourceColumn: month_num
+
+	column is_partial_month
+		dataType: boolean
+		lineageTag: ace1adc3-c367-47f4-a83d-ed367199c5b7
+		sourceColumn: is_partial_month
+
+	column observed_days_in_month
+		dataType: int64
+		lineageTag: fbe6c425-fedd-4467-9068-53d80b55fb91
+		summarizeBy: none
+		sourceColumn: observed_days_in_month
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_date.csv"), [Delimiter=",", Columns=7, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"date_sk", Int64.Type}, {"full_date", type date}, {"year_month", type text}, {"month_label", type text}, {"month_num", Int64.Type}, {"is_partial_month", type logical}, {"observed_days_in_month", Int64.Type}}, "en-US")
+				in
+				    Typed
+

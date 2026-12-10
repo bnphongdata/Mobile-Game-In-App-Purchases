@@ -1,0 +1,236 @@
+table fact_player_iap
+	lineageTag: 4b2f2e2c-2958-470a-85a6-144f360b552c
+
+	measure 'Tổng Người Chơi' = COUNTROWS(fact_player_iap)
+		formatString: #,0
+		displayFolder: 01 Core KPIs
+		lineageTag: 7c01e4a3-f556-42ea-a6c7-6b35df0dba68
+
+	measure 'Người Trả Tiền' = CALCULATE(COUNTROWS(fact_player_iap), fact_player_iap[has_purchase_record] = 1)
+		formatString: #,0
+		displayFolder: 01 Core KPIs
+		lineageTag: 1b0cb875-d30a-4f08-af6b-05b1e8dcedd2
+
+	measure 'Tổng Doanh Thu' = CALCULATE(SUM(fact_player_iap[iap_amount_usd]), fact_player_iap[has_purchase_record] = 1)
+		formatString: $#,0.00
+		displayFolder: 01 Core KPIs
+		lineageTag: c7688773-d9c6-4e84-ac67-75e9cb7b6998
+
+	measure 'Chi Tiêu Trung Bình' = DIVIDE([Tổng Doanh Thu], [Người Trả Tiền], 0)
+		formatString: $#,0.00
+		displayFolder: 01 Core KPIs
+		lineageTag: 0ca0786a-5133-4368-b0c6-9bb14ef20d5b
+
+	measure 'Chi Tiêu Trung Vị' = CALCULATE(MEDIAN(fact_player_iap[iap_amount_usd]), fact_player_iap[has_purchase_record] = 1)
+		formatString: $#,0.00
+		displayFolder: 01 Core KPIs
+		lineageTag: b9ed4b80-c569-4c13-a15f-63c59a5f5256
+
+	measure 'Hệ Số Lệch TB/TV' = DIVIDE([Chi Tiêu Trung Bình], [Chi Tiêu Trung Vị], 0)
+		formatString: 0.00"x"
+		displayFolder: 02 Skew & Concentration
+		lineageTag: 73310aa9-55e6-4033-a3ff-e4f7ca95689e
+
+	measure 'Tỷ Trọng Doanh Thu' = DIVIDE([Tổng Doanh Thu], CALCULATE([Tổng Doanh Thu], ALLSELECTED(fact_player_iap), ALLSELECTED(dim_segment), ALLSELECTED(dim_country), ALLSELECTED(dim_genre), ALLSELECTED(dim_payment), ALLSELECTED(dim_device), ALLSELECTED(dim_age_group), ALLSELECTED(dim_date)), 0)
+		formatString: 0.0%
+		displayFolder: 02 Skew & Concentration
+		lineageTag: f4283bb7-3aea-493d-9dd9-f56eef7ffc95
+
+	measure 'Tỷ Trọng Người Mua' = DIVIDE([Người Trả Tiền], CALCULATE([Người Trả Tiền], ALLSELECTED(fact_player_iap), ALLSELECTED(dim_segment), ALLSELECTED(dim_country), ALLSELECTED(dim_genre), ALLSELECTED(dim_payment), ALLSELECTED(dim_device), ALLSELECTED(dim_age_group), ALLSELECTED(dim_date)), 0)
+		formatString: 0.0%
+		displayFolder: 02 Skew & Concentration
+		lineageTag: c6ee70d3-ac87-42df-a3c9-2033a172fe26
+
+	measure 'Số Whale' = CALCULATE([Người Trả Tiền], dim_segment[Phân Khúc] = "Whale")
+		formatString: #,0
+		displayFolder: 02 Skew & Concentration
+		lineageTag: 44de5afe-8575-42fe-8f03-747c19b7be1f
+
+	measure 'Doanh Thu Whale' = CALCULATE([Tổng Doanh Thu], dim_segment[Phân Khúc] = "Whale")
+		formatString: $#,0.00
+		displayFolder: 02 Skew & Concentration
+		lineageTag: 3aeee8a9-4333-4fab-b9c5-20382b12643e
+
+	measure 'Tỷ Trọng Whale' = DIVIDE([Doanh Thu Whale], [Tổng Doanh Thu], 0)
+		formatString: 0.0%
+		displayFolder: 02 Skew & Concentration
+		lineageTag: 3de16235-762c-4225-b118-70f158da4bc7
+
+	measure 'Tỷ Lệ Chi Cao' = DIVIDE(CALCULATE([Người Trả Tiền], fact_player_iap[is_high_spender] = 1), [Người Trả Tiền], 0)
+		formatString: 0.0%
+		displayFolder: 02 Skew & Concentration
+		lineageTag: f02f1078-6d15-4270-b607-9a499f82a14d
+
+	measure 'Doanh Thu/Ngày' =
+			VAR ObsDays = SUMX(FILTER(VALUES(dim_date[year_month]), dim_date[year_month] <> "Missing"), CALCULATE(MAX(dim_date[observed_days_in_month])))
+			RETURN DIVIDE([Tổng Doanh Thu], ObsDays, 0)
+		formatString: $#,0.00
+		displayFolder: 03 Monthly Run-Rate
+		lineageTag: c6fd22d0-940c-4f93-a779-52f3d9054079
+
+	measure 'Dòng Thiếu Giao Dịch' = CALCULATE(COUNTROWS(fact_player_iap), fact_player_iap[has_purchase_record] = 0)
+		formatString: #,0
+		displayFolder: 04 Audit & Guardrails
+		lineageTag: 646b6148-978b-4670-a8a7-db782e9de8ff
+
+	measure 'Doanh Thu Dưới 18T' = CALCULATE([Tổng Doanh Thu], fact_player_iap[is_minor] = 1)
+		formatString: $#,0.00
+		displayFolder: 04 Audit & Guardrails
+		lineageTag: 90ad1e53-e9fd-4b90-a0e0-cc6bc7b4f3b1
+
+	measure 'Tỷ Trọng Dưới 18T' = DIVIDE([Doanh Thu Dưới 18T], [Tổng Doanh Thu], 0)
+		formatString: 0.0%
+		displayFolder: 04 Audit & Guardrails
+		lineageTag: ae1525b6-23ce-4d8d-88c3-20848df91a37
+
+	measure 'Whale Dưới 18T' = CALCULATE([Người Trả Tiền], fact_player_iap[is_minor] = 1, fact_player_iap[is_whale] = 1)
+		formatString: #,0
+		displayFolder: 04 Audit & Guardrails
+		lineageTag: 6203fd60-8344-403b-82b4-4b622c623a9b
+
+	measure 'Lệch Kênh Thanh Toán' = CALCULATE(COUNTROWS(fact_player_iap), fact_player_iap[is_platform_payment_mismatch] = 1)
+		formatString: #,0
+		displayFolder: 04 Audit & Guardrails
+		lineageTag: e0366000-6e71-4741-b614-84b3d790dfde
+
+	measure 'Cảnh Báo Mẫu Nhỏ' = IF([Người Trả Tiền] < 30, "n < 30", "Đủ mẫu")
+		displayFolder: 04 Audit & Guardrails
+		lineageTag: 862d10cb-4871-44cd-a9b2-00b324faa149
+
+	column user_id
+		dataType: string
+		lineageTag: 458311c2-4015-4993-b151-684e46c21582
+		sourceColumn: user_id
+
+	column segment_sk
+		dataType: int64
+		isHidden
+		lineageTag: 958ffb7c-9ce8-4da0-b1d8-b61e885b146b
+		summarizeBy: none
+		sourceColumn: segment_sk
+
+	column country_sk
+		dataType: int64
+		isHidden
+		lineageTag: 07705e72-010d-42dc-9a58-aa4aaa0fd12d
+		summarizeBy: none
+		sourceColumn: country_sk
+
+	column genre_sk
+		dataType: int64
+		isHidden
+		lineageTag: 91b5d2d6-69aa-4000-bc50-e5399c5259d2
+		summarizeBy: none
+		sourceColumn: genre_sk
+
+	column payment_sk
+		dataType: int64
+		isHidden
+		lineageTag: 3003eef0-6394-441e-a037-841a289bd2c0
+		summarizeBy: none
+		sourceColumn: payment_sk
+
+	column device_sk
+		dataType: int64
+		isHidden
+		lineageTag: ea5c0df2-5be4-4d11-9a07-3cffbd5ec5a2
+		summarizeBy: none
+		sourceColumn: device_sk
+
+	column age_group_sk
+		dataType: int64
+		isHidden
+		lineageTag: 17e8c7c6-1f36-47e2-b56d-93139095f7e6
+		summarizeBy: none
+		sourceColumn: age_group_sk
+
+	column last_purchase_date_sk
+		dataType: int64
+		isHidden
+		lineageTag: c03e058b-e116-47d1-a827-10535f9f7712
+		summarizeBy: none
+		sourceColumn: last_purchase_date_sk
+
+	column age
+		dataType: int64
+		lineageTag: 89da711a-6643-40ab-9e00-f1545ef4e7c5
+		summarizeBy: none
+		sourceColumn: age
+
+	column session_count
+		dataType: int64
+		lineageTag: 30dffb01-5c61-44da-96f5-f530e90101c1
+		summarizeBy: none
+		sourceColumn: session_count
+
+	column avg_session_length_min
+		dataType: double
+		lineageTag: df83a71e-4dbf-4387-9897-e8f6da43a927
+		summarizeBy: none
+		sourceColumn: avg_session_length_min
+
+	column iap_amount_usd
+		dataType: double
+		formatString: $#,0.00
+		lineageTag: 7bfffeba-88c0-402d-a446-c3d43e9d9521
+		summarizeBy: none
+		sourceColumn: iap_amount_usd
+
+	column first_purchase_days_after_install
+		dataType: int64
+		lineageTag: 387f1bd7-8c08-43c6-858f-bc0a14051d6f
+		summarizeBy: none
+		sourceColumn: first_purchase_days_after_install
+
+	column has_purchase_record
+		dataType: int64
+		lineageTag: 78372b35-94c1-49ba-8b16-e86151b16aef
+		summarizeBy: none
+		sourceColumn: has_purchase_record
+
+	column has_missing_demographics
+		dataType: int64
+		lineageTag: 817a8454-f536-4275-a53d-7bbe21cedac4
+		summarizeBy: none
+		sourceColumn: has_missing_demographics
+
+	column is_minor
+		dataType: int64
+		lineageTag: 51f12781-ab3b-409c-8356-1f5dcaf1d1bd
+		summarizeBy: none
+		sourceColumn: is_minor
+
+	column is_high_spender
+		dataType: int64
+		lineageTag: 8873b848-64f8-4777-8226-c84b237a3dfd
+		summarizeBy: none
+		sourceColumn: is_high_spender
+
+	column is_whale
+		dataType: int64
+		lineageTag: 6d4e84df-a1f7-4ac2-9af9-ef64dabcdafc
+		summarizeBy: none
+		sourceColumn: is_whale
+
+	column is_platform_payment_mismatch
+		dataType: int64
+		lineageTag: a7656800-51f6-4c6b-948b-5f8e178c8ee1
+		summarizeBy: none
+		sourceColumn: is_platform_payment_mismatch
+
+	column is_partial_month_aug2025
+		dataType: int64
+		lineageTag: 30be09d8-1299-4152-8ba8-14ad257bbead
+		summarizeBy: none
+		sourceColumn: is_partial_month_aug2025
+
+	partition fact_player_iap = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\fact_player_iap.csv"), [Delimiter=",", Columns=20, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"user_id", type text}, {"segment_sk", Int64.Type}, {"country_sk", Int64.Type}, {"genre_sk", Int64.Type}, {"payment_sk", Int64.Type}, {"device_sk", Int64.Type}, {"age_group_sk", Int64.Type}, {"last_purchase_date_sk", Int64.Type}, {"age", Int64.Type}, {"session_count", Int64.Type}, {"avg_session_length_min", type number}, {"iap_amount_usd", type number}, {"first_purchase_days_after_install", Int64.Type}, {"has_purchase_record", Int64.Type}, {"has_missing_demographics", Int64.Type}, {"is_minor", Int64.Type}, {"is_high_spender", Int64.Type}, {"is_whale", Int64.Type}, {"is_platform_payment_mismatch", Int64.Type}, {"is_partial_month_aug2025", Int64.Type}}, "en-US")
+				in
+				    Typed
+

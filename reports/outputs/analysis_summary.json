@@ -1,0 +1,172 @@
+{
+  "kpi_overview": {
+    "total_players": 3024,
+    "paying_players_with_amount": 2888,
+    "missing_purchase_records": 136,
+    "total_revenue_usd": 296259.31,
+    "iap_distribution": {
+      "n": 2888,
+      "mean": 102.5829,
+      "std": 454.3397,
+      "median": 11.975,
+      "p25": 5.9875,
+      "p75": 17.7625,
+      "iqr": 11.775,
+      "p90": 214.576,
+      "p99": 2876.6004,
+      "min": 0.0,
+      "max": 4964.45,
+      "sum": 296259.31,
+      "skewness": 7.7012,
+      "winsorized_mean_5pct": 48.162
+    },
+    "gini_coefficient": 0.8743,
+    "pareto_concentration": {
+      "top_1pct": {
+        "users": 29,
+        "revenue_usd": 115796.9,
+        "revenue_share_pct": 39.09
+      },
+      "top_2pct": {
+        "users": 58,
+        "revenue_usd": 171822.49,
+        "revenue_share_pct": 58.0
+      },
+      "top_5pct": {
+        "users": 144,
+        "revenue_usd": 211327.05,
+        "revenue_share_pct": 71.33
+      },
+      "top_10pct": {
+        "users": 289,
+        "revenue_usd": 253490.04,
+        "revenue_share_pct": 85.56
+      },
+      "top_20pct": {
+        "users": 578,
+        "revenue_usd": 274266.06,
+        "revenue_share_pct": 92.58
+      }
+    }
+  },
+  "device_ios_vs_android": {
+    "ios_n": 1166,
+    "android_n": 1666,
+    "ios_median": 12.84,
+    "android_median": 11.57,
+    "ios_mean": 111.05,
+    "android_mean": 94.67,
+    "mwu": {
+      "u_statistic": 1013331.5,
+      "p_value": 0.049564,
+      "cliffs_delta": 0.043297,
+      "effect_magnitude": "negligible"
+    },
+    "median_diff_bootstrap_95ci": {
+      "observed_diff": 1.27,
+      "ci_low": 0.35,
+      "ci_high": 2.16
+    },
+    "mean_diff_bootstrap_95ci": {
+      "observed_diff": 16.38,
+      "ci_low": -17.82,
+      "ci_high": 51.04
+    }
+  },
+  "group_hypothesis_tests": {
+    "Gender": {
+      "kruskal_H": 0.7458,
+      "kruskal_p": 0.688727,
+      "segment_chi2": 5.3438,
+      "segment_chi2_dof": 4,
+      "segment_chi2_p": 0.253804,
+      "cramers_v": 0.03
+    },
+    "Device": {
+      "kruskal_H": 3.8563,
+      "kruskal_p": 0.049561,
+      "segment_chi2": 0.2049,
+      "segment_chi2_dof": 2,
+      "segment_chi2_p": 0.902613,
+      "cramers_v": 0.0083
+    },
+    "GameGenre": {
+      "kruskal_H": 10.3111,
+      "kruskal_p": 0.739102,
+      "segment_chi2": 36.3386,
+      "segment_chi2_dof": 28,
+      "segment_chi2_p": 0.134176,
+      "cramers_v": 0.0783
+    },
+    "PaymentMethod": {
+      "kruskal_H": 3.3457,
+      "kruskal_p": 0.764378,
+      "segment_chi2": 9.9452,
+      "segment_chi2_dof": 12,
+      "segment_chi2_p": 0.62077,
+      "cramers_v": 0.0415
+    },
+    "Country": {
+      "kruskal_H": 34.9581,
+      "kruskal_p": 0.112557,
+      "segment_chi2": 48.0897,
+      "segment_chi2_dof": 52,
+      "segment_chi2_p": 0.62841,
+      "cramers_v": 0.0901
+    }
+  },
+  "fdr_summary": {
+    "Country": {
+      "groups_tested": 27,
+      "fdr_significant_count": 0,
+      "min_q_fdr": 0.3108
+    },
+    "GameGenre": {
+      "groups_tested": 15,
+      "fdr_significant_count": 0,
+      "min_q_fdr": 0.211
+    }
+  },
+  "spearman_correlations": {
+    "Age": {
+      "rho": -0.006,
+      "p_value": 0.7477
+    },
+    "SessionCount": {
+      "rho": 0.0067,
+      "p_value": 0.7179
+    },
+    "AverageSessionLength": {
+      "rho": -0.0093,
+      "p_value": 0.6172
+    },
+    "FirstPurchaseDaysAfterInstall": {
+      "rho": 0.0089,
+      "p_value": 0.633
+    }
+  },
+  "monthly_kruskal_jan_to_jul": {
+    "H": 4.7396,
+    "p_value": 0.5776
+  },
+  "minor_compliance_risk": {
+    "minor_users_all": 331,
+    "users_with_known_age": 2964,
+    "minor_share_of_known_age_pct": 11.17,
+    "minor_payers": 318,
+    "minor_revenue_usd": 39472.41,
+    "minor_revenue_share_pct": 13.32,
+    "minor_dolphins": 45,
+    "minor_whales": 9,
+    "minor_whale_revenue_usd": 25623.04,
+    "minor_whale_max_usd": 4931.98
+  },
+  "cv_predictive_diagnostics": {
+    "logistic_high_spender_roc_auc_mean": 0.5136,
+    "logistic_high_spender_roc_auc_std": 0.0313,
+    "random_forest_high_spender_roc_auc_mean": 0.491,
+    "random_forest_high_spender_roc_auc_std": 0.0187,
+    "ridge_log_iap_r2_mean": -0.0318,
+    "ridge_log_iap_r2_std": 0.015
+  }
+}

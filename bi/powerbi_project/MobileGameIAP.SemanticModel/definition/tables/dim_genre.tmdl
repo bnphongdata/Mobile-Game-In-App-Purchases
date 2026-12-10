@@ -1,0 +1,33 @@
+table dim_genre
+	lineageTag: c2d0df52-b38c-48ac-9b7e-7ed4236294dc
+
+	column genre_sk
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: a308f1e9-e1b3-4479-af97-e757efde678e
+		summarizeBy: none
+		sourceColumn: genre_sk
+
+	column 'Thể Loại'
+		dataType: string
+		lineageTag: f5bc2828-c6d1-4298-bf87-e8b939e47a8a
+		sourceColumn: game_genre
+
+	column genre_sort
+		dataType: int64
+		isHidden
+		lineageTag: d075ca62-6890-4ee2-99ee-5c6beea3d713
+		summarizeBy: none
+		sourceColumn: genre_sort
+
+	partition dim_genre = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_genre.csv"), [Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"genre_sk", Int64.Type}, {"game_genre", type text}, {"genre_sort", Int64.Type}}, "en-US")
+				in
+				    Typed
+

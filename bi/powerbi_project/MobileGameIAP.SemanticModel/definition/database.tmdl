@@ -1,0 +1,4 @@
+/// Mobile Game In-App Purchases Star Schema Semantic Model (Author: Bùi Nhất Phong)
+database MobileGameIAP
+	compatibilityLevel: 1600
+

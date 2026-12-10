@@ -1,0 +1,17 @@
+genre_sk,game_genre,genre_sort
+-1,Không rõ,999
+1,Action RPG,1
+2,Adventure,2
+3,Battle Royale,3
+4,Card,4
+5,Casual,5
+6,Fighting,6
+7,MMORPG,7
+8,MOBA,8
+9,Puzzle,9
+10,Racing,10
+11,Role Playing,11
+12,Sandbox,12
+13,Simulation,13
+14,Sports,14
+15,Strategy,15

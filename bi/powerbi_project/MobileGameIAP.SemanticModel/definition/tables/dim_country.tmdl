@@ -1,0 +1,34 @@
+table dim_country
+	lineageTag: 4a25eba2-e29a-4f60-807c-ce4b9e4e4503
+
+	column country_sk
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: b2fee86b-827b-4525-95ac-62a0ec651126
+		summarizeBy: none
+		sourceColumn: country_sk
+
+	column 'Quốc Gia'
+		dataType: string
+		lineageTag: ad3edc06-62cc-43d2-af1e-8923d9efd23e
+		dataCategory: Country
+		sourceColumn: country_name
+
+	column country_sort
+		dataType: int64
+		isHidden
+		lineageTag: 027d112f-5c6d-48d0-8e19-49a6a0d2ee75
+		summarizeBy: none
+		sourceColumn: country_sort
+
+	partition dim_country = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_country.csv"), [Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"country_sk", Int64.Type}, {"country_name", type text}, {"country_sort", Int64.Type}}, "en-US")
+				in
+				    Typed
+

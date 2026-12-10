@@ -1,0 +1,9 @@
+payment_sk,payment_method,payment_group
+-1,Không rõ,Không rõ
+1,Apple Pay,Ví điện tử
+2,Carrier Billing,Nhà mạng & Thẻ quà
+3,Credit Card,Thẻ thanh toán
+4,Debit Card,Thẻ thanh toán
+5,Gift Card,Nhà mạng & Thẻ quà
+6,Google Pay,Ví điện tử
+7,Paypal,Ví điện tử

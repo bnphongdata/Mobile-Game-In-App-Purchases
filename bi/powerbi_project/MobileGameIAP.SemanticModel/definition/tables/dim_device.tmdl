@@ -1,0 +1,26 @@
+table dim_device
+	lineageTag: 18842e72-1253-4da0-95a1-85551abd17ba
+
+	column device_sk
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: dd344a05-07c5-4eda-8d91-3060735b8970
+		summarizeBy: none
+		sourceColumn: device_sk
+
+	column 'Thiết Bị'
+		dataType: string
+		lineageTag: 1591e6f2-c2a2-4339-b195-d8ceaa1ae959
+		sourceColumn: device_os
+
+	partition dim_device = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_device.csv"), [Delimiter=",", Columns=2, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"device_sk", Int64.Type}, {"device_os", type text}}, "en-US")
+				in
+				    Typed
+

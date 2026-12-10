@@ -1,0 +1,39 @@
+table dim_segment
+	lineageTag: 9963a5f5-c232-40f2-af22-783ffbc68c7e
+
+	column segment_sk
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: fe24255d-c8b5-4c89-b2e5-61e523688c2c
+		summarizeBy: none
+		sourceColumn: segment_sk
+
+	column 'Phân Khúc'
+		dataType: string
+		lineageTag: 5a650226-8f62-43f7-8044-36110a93d30d
+		sourceColumn: spending_segment
+		sortByColumn: tier_sort
+
+	column tier_sort
+		dataType: int64
+		isHidden
+		lineageTag: 261f2d92-26d1-4533-bf14-04fb89004aae
+		summarizeBy: none
+		sourceColumn: tier_sort
+
+	column 'Mức Chi Tiêu'
+		dataType: string
+		lineageTag: 58d3c7a2-97ac-4029-9134-b35406de8b63
+		sourceColumn: tier_band
+
+	partition dim_segment = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_segment.csv"), [Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"segment_sk", Int64.Type}, {"spending_segment", type text}, {"tier_sort", Int64.Type}, {"tier_band", type text}}, "en-US")
+				in
+				    Typed
+

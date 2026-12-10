@@ -1,0 +1,4 @@
+segment_sk,spending_segment,tier_sort,tier_band
+1,Minnow,1,$0.00 - $20.00
+2,Dolphin,2,$20.53 - $497.91
+3,Whale,3,"$608.21 - $4,964.45"

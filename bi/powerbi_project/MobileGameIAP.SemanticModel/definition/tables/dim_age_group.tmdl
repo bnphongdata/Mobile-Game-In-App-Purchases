@@ -1,0 +1,39 @@
+table dim_age_group
+	lineageTag: 011c2374-91a2-4468-b1f2-0efe79fc9501
+
+	column age_group_sk
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 104ed3aa-a11b-43a2-840d-46974583321e
+		summarizeBy: none
+		sourceColumn: age_group_sk
+
+	column 'Nhóm Tuổi'
+		dataType: string
+		lineageTag: 2ebabd5d-e74a-4803-82a1-ae646c0ad0bf
+		sourceColumn: age_group
+		sortByColumn: age_sort
+
+	column age_sort
+		dataType: int64
+		isHidden
+		lineageTag: 14b8a618-f3c7-45e5-8c2e-1b7df2994101
+		summarizeBy: none
+		sourceColumn: age_sort
+
+	column is_minor_group
+		dataType: boolean
+		lineageTag: 16293caa-9830-445b-932e-7d548a36c100
+		sourceColumn: is_minor_group
+
+	partition dim_age_group = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_age_group.csv"), [Delimiter=",", Columns=4, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"age_group_sk", Int64.Type}, {"age_group", type text}, {"age_sort", Int64.Type}, {"is_minor_group", type logical}}, "en-US")
+				in
+				    Typed
+

@@ -1,0 +1,3 @@
+expression DataFolder = "d:\Data Analyst\Mobile Game In-App Purchases\bi\powerbi_project\data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 07b5046f-4d3a-4614-944a-707d0cb0c954
+

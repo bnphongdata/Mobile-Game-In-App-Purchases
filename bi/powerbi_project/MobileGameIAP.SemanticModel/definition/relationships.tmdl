@@ -1,0 +1,28 @@
+relationship fk_fact_segment
+	fromColumn: fact_player_iap.segment_sk
+	toColumn: dim_segment.segment_sk
+
+relationship fk_fact_country
+	fromColumn: fact_player_iap.country_sk
+	toColumn: dim_country.country_sk
+
+relationship fk_fact_genre
+	fromColumn: fact_player_iap.genre_sk
+	toColumn: dim_genre.genre_sk
+
+relationship fk_fact_payment
+	fromColumn: fact_player_iap.payment_sk
+	toColumn: dim_payment.payment_sk
+
+relationship fk_fact_device
+	fromColumn: fact_player_iap.device_sk
+	toColumn: dim_device.device_sk
+
+relationship fk_fact_age_group
+	fromColumn: fact_player_iap.age_group_sk
+	toColumn: dim_age_group.age_group_sk
+
+relationship fk_fact_date
+	fromColumn: fact_player_iap.last_purchase_date_sk
+	toColumn: dim_date.date_sk
+

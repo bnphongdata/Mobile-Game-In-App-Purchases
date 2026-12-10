@@ -1,0 +1,31 @@
+table dim_payment
+	lineageTag: 46d9e6bc-857a-411f-a45a-1b4f15322c0a
+
+	column payment_sk
+		dataType: int64
+		isHidden
+		isKey
+		lineageTag: 6959ace5-02a3-4ea2-ab41-7285ca4073a9
+		summarizeBy: none
+		sourceColumn: payment_sk
+
+	column 'Kênh Thanh Toán'
+		dataType: string
+		lineageTag: 8c5dbad3-f412-40a9-8a22-782afb3c6b14
+		sourceColumn: payment_method
+
+	column 'Nhóm Thanh Toán'
+		dataType: string
+		lineageTag: d5228f5b-7993-4adf-bdd9-1424f4c2d08f
+		sourceColumn: payment_group
+
+	partition dim_payment = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\dim_payment.csv"), [Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"payment_sk", Int64.Type}, {"payment_method", type text}, {"payment_group", type text}}, "en-US")
+				in
+				    Typed
+

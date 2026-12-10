@@ -1,0 +1,35 @@
+{
+  "raw_rows": 3024,
+  "unique_user_ids": 3024,
+  "uuid_v4_valid_count": 3024,
+  "exact_duplicate_rows": 0,
+  "payers_with_purchase_record": 2888,
+  "rows_missing_all_4_purchase_fields": 136,
+  "missing_purchase_by_segment": {
+    "Minnow": 111,
+    "Dolphin": 20,
+    "Whale": 5
+  },
+  "null_counts_raw": {
+    "Age": 60,
+    "Gender": 60,
+    "Country": 60,
+    "Device": 60,
+    "GameGenre": 60,
+    "InAppPurchaseAmount": 136,
+    "FirstPurchaseDaysAfterInstall": 136,
+    "PaymentMethod": 136,
+    "LastPurchaseDate": 136
+  },
+  "rows_with_any_missing_demo": 291,
+  "date_min": "2025-01-01",
+  "date_max": "2025-08-13",
+  "partial_month_aug2025_rows": 175,
+  "android_apple_pay_count": 214,
+  "ios_google_pay_count": 169,
+  "device_payment_chi2_p": 0.9262557363100601,
+  "mad_outliers_overall_count": 429,
+  "mad_outliers_within_segment_count": 0,
+  "total_revenue_usd": 296259.31,
+  "pii_status": "PASS - UserID is anonymous UUIDv4; no name, email, phone, or address columns present."
+}
