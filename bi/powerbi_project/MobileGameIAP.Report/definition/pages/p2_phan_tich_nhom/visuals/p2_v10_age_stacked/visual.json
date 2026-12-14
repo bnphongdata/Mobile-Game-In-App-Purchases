@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p2_v10_age_stacked",
   "position": {
     "x": 24,
     "y": 492,
-    "width": 1232,
-    "height": 212,
     "z": 10000,
+    "height": 212,
+    "width": 1232,
     "tabOrder": 10000
   },
   "visual": {
@@ -27,25 +27,8 @@
                 }
               },
               "queryRef": "dim_age_group.Nhóm Tuổi",
-              "nativeQueryRef": "Nhóm Tuổi"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "fact_player_iap"
-                    }
-                  },
-                  "Property": "Tổng Doanh Thu"
-                }
-              },
-              "queryRef": "fact_player_iap.Tổng Doanh Thu",
-              "nativeQueryRef": "Tổng Doanh Thu"
+              "nativeQueryRef": "Nhóm Tuổi",
+              "active": true
             }
           ]
         },
@@ -64,6 +47,24 @@
               },
               "queryRef": "dim_segment.Phân Khúc",
               "nativeQueryRef": "Phân Khúc"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_player_iap"
+                    }
+                  },
+                  "Property": "Tổng Doanh Thu"
+                }
+              },
+              "queryRef": "fact_player_iap.Tổng Doanh Thu",
+              "nativeQueryRef": "Tổng Doanh Thu"
             }
           ]
         }

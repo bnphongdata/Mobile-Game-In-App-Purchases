@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p2_v09_gnr_trap",
   "position": {
     "x": 648,
     "y": 228,
-    "width": 608,
-    "height": 252,
     "z": 9000,
+    "height": 252,
+    "width": 608,
     "tabOrder": 9000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_genre.Thể Loại",
-              "nativeQueryRef": "Thể Loại"
+              "nativeQueryRef": "Thể Loại",
+              "active": true
             }
           ]
         },

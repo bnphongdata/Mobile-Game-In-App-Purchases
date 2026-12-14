@@ -1,0 +1,119 @@
+{
+  "sql_cross_validation": {
+    "status": "PASS",
+    "engine": "SQLite 3.50.4",
+    "discrepancies_count": 0,
+    "kpi_parity": {
+      "total_players": 3024,
+      "paying_players": 2888,
+      "total_revenue_usd": 296259.31,
+      "cross_os_mismatch_count": 383,
+      "months_reconciled": 8
+    },
+    "segment_parity": {
+      "Minnow": {
+        "sql_payers": 2433,
+        "python_payers": 2433,
+        "sql_revenue_usd": 24387.37,
+        "python_revenue_usd": 24387.37,
+        "delta_usd": 0.0
+      },
+      "Dolphin": {
+        "sql_payers": 392,
+        "python_payers": 392,
+        "sql_revenue_usd": 96288.8,
+        "python_revenue_usd": 96288.8,
+        "delta_usd": 0.0
+      },
+      "Whale": {
+        "sql_payers": 63,
+        "python_payers": 63,
+        "sql_revenue_usd": 175583.14,
+        "python_revenue_usd": 175583.14,
+        "delta_usd": 0.0
+      }
+    }
+  },
+  "sensitivity_analysis": {
+    "p99_threshold_usd": 2876.6,
+    "scenarios": [
+      {
+        "scenario": "Baseline (Toàn bộ 2.888 người mua)",
+        "n_payers": 2888,
+        "total_revenue_usd": 296259.31,
+        "mean_usd": 102.58,
+        "median_usd": 11.98,
+        "gini": 0.8743,
+        "whale_revenue_share_pct": 59.27,
+        "ios_vs_android_cliffs_delta": 0.04329707869425636,
+        "country_kruskal_p": 0.1126
+      },
+      {
+        "scenario": "Chặn trần P99 ($2,876.60)",
+        "n_payers": 2888,
+        "total_revenue_usd": 263883.82,
+        "mean_usd": 91.37,
+        "median_usd": 11.98,
+        "gini": 0.8597,
+        "whale_revenue_share_pct": 54.27,
+        "ios_vs_android_cliffs_delta": 0.04328987169481868,
+        "country_kruskal_p": 0.1125
+      },
+      {
+        "scenario": "Loại nhóm vị thành niên (<18 tuổi)",
+        "n_payers": 2570,
+        "total_revenue_usd": 256786.9,
+        "mean_usd": 99.92,
+        "median_usd": 11.86,
+        "gini": 0.8729,
+        "whale_revenue_share_pct": 58.4,
+        "ios_vs_android_cliffs_delta": 0.03752048369780181,
+        "country_kruskal_p": 0.1679
+      },
+      {
+        "scenario": "Loại tháng 8 thiếu ngày (Chỉ T1–T7/2025)",
+        "n_payers": 2713,
+        "total_revenue_usd": 280873.84,
+        "mean_usd": 103.53,
+        "median_usd": 11.98,
+        "gini": 0.8759,
+        "whale_revenue_share_pct": 60.06,
+        "ios_vs_android_cliffs_delta": 0.04883096289258959,
+        "country_kruskal_p": 0.1585
+      },
+      {
+        "scenario": "Loại 383 dòng lệch kênh OS",
+        "n_payers": 2505,
+        "total_revenue_usd": 254445.41,
+        "mean_usd": 101.58,
+        "median_usd": 12.02,
+        "gini": 0.8734,
+        "whale_revenue_share_pct": 58.73,
+        "ios_vs_android_cliffs_delta": 0.03285061796961131,
+        "country_kruskal_p": 0.1216
+      },
+      {
+        "scenario": "Nửa mẫu A (Split-half 50%)",
+        "n_payers": 1444,
+        "total_revenue_usd": 130966.27,
+        "mean_usd": 90.7,
+        "median_usd": 11.8,
+        "gini": 0.8703,
+        "whale_revenue_share_pct": 57.29,
+        "ios_vs_android_cliffs_delta": 0.038442660455055844,
+        "country_kruskal_p": 0.5642
+      },
+      {
+        "scenario": "Nửa mẫu B (Split-half 50%)",
+        "n_payers": 1444,
+        "total_revenue_usd": 165293.04,
+        "mean_usd": 114.47,
+        "median_usd": 12.09,
+        "gini": 0.8763,
+        "whale_revenue_share_pct": 60.84,
+        "ios_vs_android_cliffs_delta": 0.0477734147226605,
+        "country_kruskal_p": 0.1365
+      }
+    ]
+  }
+}

@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p1_v08_monthly_area",
   "position": {
     "x": 24,
     "y": 228,
-    "width": 760,
-    "height": 252,
     "z": 8000,
+    "height": 252,
+    "width": 760,
     "tabOrder": 8000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_date.Tháng",
-              "nativeQueryRef": "Tháng"
+              "nativeQueryRef": "Tháng",
+              "active": true
             }
           ]
         },

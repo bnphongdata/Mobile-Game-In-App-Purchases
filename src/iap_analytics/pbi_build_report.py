@@ -994,7 +994,7 @@ def validate_pbip_and_tmdl(project_root: Path | str = "bi/powerbi_project") -> d
         errors.append("Invalid MobileGameIAP.pbip $schema")
 
     rep_json = json.loads((rep_dir / "report.json").read_text(encoding="utf-8"))
-    if set(rep_json.get("settings", {}).keys()) - {"useStylableVisualContainerHeader"}:
+    if set(rep_json.get("settings", {}).keys()) - {"useStylableVisualContainerHeader", "useEnhancedTooltips"}:
         errors.append(f"Disallowed settings keys in report.json: {rep_json.get('settings')}")
 
     pages_meta = json.loads((rep_dir / "pages" / "pages.json").read_text(encoding="utf-8"))
@@ -1031,7 +1031,10 @@ def validate_pbip_and_tmdl(project_root: Path | str = "bi/powerbi_project") -> d
                 errors.append(f"Unsupported or tenant-blocked visualType '{vtype}' in {v_file}")
             if "$schema" in vj.get("visual", {}):
                 errors.append(f"Nested $schema inside visual object in {v_file}")
-            if vj.get("$schema") != SCHEMA_VISUAL:
+            if not re.match(
+                r"^https://developer\.microsoft\.com/json-schemas/fabric/item/report/definition/visualContainer/2\.\d+\.0/schema\.json$",
+                str(vj.get("$schema", "")),
+            ):
                 errors.append(f"Wrong visual $schema in {v_file}")
 
             vp = vj["position"]

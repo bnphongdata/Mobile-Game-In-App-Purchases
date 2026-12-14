@@ -141,6 +141,457 @@ table fact_player_iap
 		lineageTag: 8e88b7fe-5b7e-4237-884d-1ef0b96c0775
 		dataCategory: ImageUrl
 
+	measure 'Xu Hướng Doanh Thu' =
+			VAR _Start = DATE(2025, 1, 1)
+			VAR _Buckets =
+			    ADDCOLUMNS(
+			        GENERATESERIES(1, 16, 1),
+			        "@Val",
+			            VAR _d1 = _Start + ([Value] - 1) * 14
+			            VAR _d2 = _Start + [Value] * 14 - 1
+			            RETURN COALESCE(CALCULATE([Tổng Doanh Thu], DATESBETWEEN(dim_date[full_date], _d1, _d2)), 0)
+			    )
+			VAR _MinY = MINX(_Buckets, [@Val])
+			VAR _MaxY = MAXX(_Buckets, [@Val])
+			VAR _SpanY = IF(_MaxY = _MinY, 1, _MaxY - _MinY)
+			VAR _Coords =
+			    ADDCOLUMNS(
+			        _Buckets,
+			        "@X", 4 + ROUND(DIVIDE([Value] - 1, 15, 0) * 102, 1),
+			        "@Y", IF(_MaxY = _MinY, 21, 35 - ROUND(DIVIDE([@Val] - _MinY, _SpanY, 0) * 28, 1))
+			    )
+			VAR _LinePts = CONCATENATEX(_Coords, FORMAT([@X], "0.0", "en-US") & "," & FORMAT([@Y], "0.0", "en-US"), " ", [Value], ASC)
+			VAR _LastY = MAXX(FILTER(_Coords, [Value] = 16), [@Y])
+			VAR _Stroke = "%2310B981"
+			RETURN
+			IF(
+			    _MaxY = 0 && _MinY = 0,
+			    BLANK(),
+			    "data:image/svg+xml;utf8," &
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='110' height='40' viewBox='0 0 110 40'>" &
+			    "<defs><linearGradient id='sg1' x1='0' y1='0' x2='0' y2='1'>" &
+			    "<stop offset='0%' stop-color='" & _Stroke & "' stop-opacity='0.24'/>" &
+			    "<stop offset='100%' stop-color='" & _Stroke & "' stop-opacity='0.01'/>" &
+			    "</linearGradient></defs>" &
+			    "<polygon points='4,38 " & _LinePts & " 106,38' fill='url(%23sg1)'/>" &
+			    "<polyline fill='none' stroke='" & _Stroke & "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' points='" & _LinePts & "'/>" &
+			    "<circle cx='106' cy='" & FORMAT(_LastY, "0.0", "en-US") & "' r='2.6' fill='" & _Stroke & "'/>" &
+			    "</svg>"
+			)
+		displayFolder: 05 SVG Micro-Visuals
+		lineageTag: acb776e7-c043-42ce-941e-f366d028989d
+		dataCategory: ImageUrl
+
+	measure 'Xu Hướng Người Mua' =
+			VAR _Start = DATE(2025, 1, 1)
+			VAR _Buckets =
+			    ADDCOLUMNS(
+			        GENERATESERIES(1, 16, 1),
+			        "@Val",
+			            VAR _d1 = _Start + ([Value] - 1) * 14
+			            VAR _d2 = _Start + [Value] * 14 - 1
+			            RETURN COALESCE(CALCULATE([Người Trả Tiền], DATESBETWEEN(dim_date[full_date], _d1, _d2)), 0)
+			    )
+			VAR _MinY = MINX(_Buckets, [@Val])
+			VAR _MaxY = MAXX(_Buckets, [@Val])
+			VAR _SpanY = IF(_MaxY = _MinY, 1, _MaxY - _MinY)
+			VAR _Coords =
+			    ADDCOLUMNS(
+			        _Buckets,
+			        "@X", 4 + ROUND(DIVIDE([Value] - 1, 15, 0) * 102, 1),
+			        "@Y", IF(_MaxY = _MinY, 21, 35 - ROUND(DIVIDE([@Val] - _MinY, _SpanY, 0) * 28, 1))
+			    )
+			VAR _LinePts = CONCATENATEX(_Coords, FORMAT([@X], "0.0", "en-US") & "," & FORMAT([@Y], "0.0", "en-US"), " ", [Value], ASC)
+			VAR _LastY = MAXX(FILTER(_Coords, [Value] = 16), [@Y])
+			VAR _Stroke = "%2310B981"
+			RETURN
+			IF(
+			    _MaxY = 0 && _MinY = 0,
+			    BLANK(),
+			    "data:image/svg+xml;utf8," &
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='110' height='40' viewBox='0 0 110 40'>" &
+			    "<defs><linearGradient id='sg2' x1='0' y1='0' x2='0' y2='1'>" &
+			    "<stop offset='0%' stop-color='" & _Stroke & "' stop-opacity='0.24'/>" &
+			    "<stop offset='100%' stop-color='" & _Stroke & "' stop-opacity='0.01'/>" &
+			    "</linearGradient></defs>" &
+			    "<polygon points='4,38 " & _LinePts & " 106,38' fill='url(%23sg2)'/>" &
+			    "<polyline fill='none' stroke='" & _Stroke & "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' points='" & _LinePts & "'/>" &
+			    "<circle cx='106' cy='" & FORMAT(_LastY, "0.0", "en-US") & "' r='2.6' fill='" & _Stroke & "'/>" &
+			    "</svg>"
+			)
+		displayFolder: 05 SVG Micro-Visuals
+		lineageTag: 366e7b70-ba5f-4b3b-9c15-79fe4db3a42a
+		dataCategory: ImageUrl
+
+	measure 'Xu Hướng Trung Vị' =
+			VAR _Start = DATE(2025, 1, 1)
+			VAR _Buckets =
+			    ADDCOLUMNS(
+			        GENERATESERIES(1, 16, 1),
+			        "@Val",
+			            VAR _d1 = _Start + ([Value] - 1) * 14
+			            VAR _d2 = _Start + [Value] * 14 - 1
+			            RETURN COALESCE(CALCULATE([Chi Tiêu Trung Vị], DATESBETWEEN(dim_date[full_date], _d1, _d2)), 0)
+			    )
+			VAR _MinY = MINX(_Buckets, [@Val])
+			VAR _MaxY = MAXX(_Buckets, [@Val])
+			VAR _SpanY = IF(_MaxY = _MinY, 1, _MaxY - _MinY)
+			VAR _Coords =
+			    ADDCOLUMNS(
+			        _Buckets,
+			        "@X", 4 + ROUND(DIVIDE([Value] - 1, 15, 0) * 102, 1),
+			        "@Y", IF(_MaxY = _MinY, 21, 35 - ROUND(DIVIDE([@Val] - _MinY, _SpanY, 0) * 28, 1))
+			    )
+			VAR _LinePts = CONCATENATEX(_Coords, FORMAT([@X], "0.0", "en-US") & "," & FORMAT([@Y], "0.0", "en-US"), " ", [Value], ASC)
+			VAR _LastY = MAXX(FILTER(_Coords, [Value] = 16), [@Y])
+			VAR _Stroke = "%230F6B4E"
+			RETURN
+			IF(
+			    _MaxY = 0 && _MinY = 0,
+			    BLANK(),
+			    "data:image/svg+xml;utf8," &
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='110' height='40' viewBox='0 0 110 40'>" &
+			    "<defs><linearGradient id='sg3' x1='0' y1='0' x2='0' y2='1'>" &
+			    "<stop offset='0%' stop-color='" & _Stroke & "' stop-opacity='0.20'/>" &
+			    "<stop offset='100%' stop-color='" & _Stroke & "' stop-opacity='0.01'/>" &
+			    "</linearGradient></defs>" &
+			    "<polygon points='4,38 " & _LinePts & " 106,38' fill='url(%23sg3)'/>" &
+			    "<polyline fill='none' stroke='" & _Stroke & "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' points='" & _LinePts & "'/>" &
+			    "<circle cx='106' cy='" & FORMAT(_LastY, "0.0", "en-US") & "' r='2.6' fill='" & _Stroke & "'/>" &
+			    "</svg>"
+			)
+		displayFolder: 05 SVG Micro-Visuals
+		lineageTag: 4c8fd096-5abc-4f02-9dea-00dfda2b98a9
+		dataCategory: ImageUrl
+
+	measure 'Xu Hướng Dưới 18T' =
+			VAR _Start = DATE(2025, 1, 1)
+			VAR _Buckets =
+			    ADDCOLUMNS(
+			        GENERATESERIES(1, 16, 1),
+			        "@Val",
+			            VAR _d1 = _Start + ([Value] - 1) * 14
+			            VAR _d2 = _Start + [Value] * 14 - 1
+			            RETURN COALESCE(CALCULATE([Doanh Thu Dưới 18T], DATESBETWEEN(dim_date[full_date], _d1, _d2)), 0)
+			    )
+			VAR _MinY = MINX(_Buckets, [@Val])
+			VAR _MaxY = MAXX(_Buckets, [@Val])
+			VAR _SpanY = IF(_MaxY = _MinY, 1, _MaxY - _MinY)
+			VAR _Coords =
+			    ADDCOLUMNS(
+			        _Buckets,
+			        "@X", 4 + ROUND(DIVIDE([Value] - 1, 15, 0) * 102, 1),
+			        "@Y", IF(_MaxY = _MinY, 21, 35 - ROUND(DIVIDE([@Val] - _MinY, _SpanY, 0) * 28, 1))
+			    )
+			VAR _LinePts = CONCATENATEX(_Coords, FORMAT([@X], "0.0", "en-US") & "," & FORMAT([@Y], "0.0", "en-US"), " ", [Value], ASC)
+			VAR _LastY = MAXX(FILTER(_Coords, [Value] = 16), [@Y])
+			VAR _Stroke = "%23DC2626"
+			RETURN
+			IF(
+			    _MaxY = 0 && _MinY = 0,
+			    BLANK(),
+			    "data:image/svg+xml;utf8," &
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='110' height='40' viewBox='0 0 110 40'>" &
+			    "<defs><linearGradient id='sg4' x1='0' y1='0' x2='0' y2='1'>" &
+			    "<stop offset='0%' stop-color='" & _Stroke & "' stop-opacity='0.22'/>" &
+			    "<stop offset='100%' stop-color='" & _Stroke & "' stop-opacity='0.01'/>" &
+			    "</linearGradient></defs>" &
+			    "<polygon points='4,38 " & _LinePts & " 106,38' fill='url(%23sg4)'/>" &
+			    "<polyline fill='none' stroke='" & _Stroke & "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' points='" & _LinePts & "'/>" &
+			    "<circle cx='106' cy='" & FORMAT(_LastY, "0.0", "en-US") & "' r='2.6' fill='" & _Stroke & "'/>" &
+			    "</svg>"
+			)
+		displayFolder: 05 SVG Micro-Visuals
+		lineageTag: 3f4c0903-0c30-4318-ab3b-6b888080aa70
+		dataCategory: ImageUrl
+
+	measure 'Xu Hướng Tỷ Trọng Whale' =
+			VAR _Start = DATE(2025, 1, 1)
+			VAR _Buckets =
+			    ADDCOLUMNS(
+			        GENERATESERIES(1, 16, 1),
+			        "@Val",
+			            VAR _d1 = _Start + ([Value] - 1) * 14
+			            VAR _d2 = _Start + [Value] * 14 - 1
+			            RETURN COALESCE(CALCULATE([Tỷ Trọng Whale], DATESBETWEEN(dim_date[full_date], _d1, _d2)), 0)
+			    )
+			VAR _MinY = MINX(_Buckets, [@Val])
+			VAR _MaxY = MAXX(_Buckets, [@Val])
+			VAR _SpanY = IF(_MaxY = _MinY, 1, _MaxY - _MinY)
+			VAR _Coords =
+			    ADDCOLUMNS(
+			        _Buckets,
+			        "@X", 4 + ROUND(DIVIDE([Value] - 1, 15, 0) * 102, 1),
+			        "@Y", IF(_MaxY = _MinY, 21, 35 - ROUND(DIVIDE([@Val] - _MinY, _SpanY, 0) * 28, 1))
+			    )
+			VAR _LinePts = CONCATENATEX(_Coords, FORMAT([@X], "0.0", "en-US") & "," & FORMAT([@Y], "0.0", "en-US"), " ", [Value], ASC)
+			VAR _LastY = MAXX(FILTER(_Coords, [Value] = 16), [@Y])
+			VAR _Stroke = "%2310B981"
+			RETURN
+			IF(
+			    _MaxY = 0 && _MinY = 0,
+			    BLANK(),
+			    "data:image/svg+xml;utf8," &
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='110' height='40' viewBox='0 0 110 40'>" &
+			    "<defs><linearGradient id='sg5' x1='0' y1='0' x2='0' y2='1'>" &
+			    "<stop offset='0%' stop-color='" & _Stroke & "' stop-opacity='0.24'/>" &
+			    "<stop offset='100%' stop-color='" & _Stroke & "' stop-opacity='0.01'/>" &
+			    "</linearGradient></defs>" &
+			    "<polygon points='4,38 " & _LinePts & " 106,38' fill='url(%23sg5)'/>" &
+			    "<polyline fill='none' stroke='" & _Stroke & "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' points='" & _LinePts & "'/>" &
+			    "<circle cx='106' cy='" & FORMAT(_LastY, "0.0", "en-US") & "' r='2.6' fill='" & _Stroke & "'/>" &
+			    "</svg>"
+			)
+		displayFolder: 05 SVG Micro-Visuals
+		lineageTag: aecdf40f-ef76-4a2a-b3a8-7e0ed3d22d58
+		dataCategory: ImageUrl
+
+	measure 'Xu Hướng Hệ Số Lệch' =
+			VAR _Start = DATE(2025, 1, 1)
+			VAR _Buckets =
+			    ADDCOLUMNS(
+			        GENERATESERIES(1, 16, 1),
+			        "@Val",
+			            VAR _d1 = _Start + ([Value] - 1) * 14
+			            VAR _d2 = _Start + [Value] * 14 - 1
+			            RETURN COALESCE(CALCULATE([Hệ Số Lệch TB/TV], DATESBETWEEN(dim_date[full_date], _d1, _d2)), 0)
+			    )
+			VAR _MinY = MINX(_Buckets, [@Val])
+			VAR _MaxY = MAXX(_Buckets, [@Val])
+			VAR _SpanY = IF(_MaxY = _MinY, 1, _MaxY - _MinY)
+			VAR _Coords =
+			    ADDCOLUMNS(
+			        _Buckets,
+			        "@X", 4 + ROUND(DIVIDE([Value] - 1, 15, 0) * 102, 1),
+			        "@Y", IF(_MaxY = _MinY, 21, 35 - ROUND(DIVIDE([@Val] - _MinY, _SpanY, 0) * 28, 1))
+			    )
+			VAR _LinePts = CONCATENATEX(_Coords, FORMAT([@X], "0.0", "en-US") & "," & FORMAT([@Y], "0.0", "en-US"), " ", [Value], ASC)
+			VAR _LastY = MAXX(FILTER(_Coords, [Value] = 16), [@Y])
+			VAR _Stroke = "%23DC2626"
+			RETURN
+			IF(
+			    _MaxY = 0 && _MinY = 0,
+			    BLANK(),
+			    "data:image/svg+xml;utf8," &
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='110' height='40' viewBox='0 0 110 40'>" &
+			    "<defs><linearGradient id='sg6' x1='0' y1='0' x2='0' y2='1'>" &
+			    "<stop offset='0%' stop-color='" & _Stroke & "' stop-opacity='0.22'/>" &
+			    "<stop offset='100%' stop-color='" & _Stroke & "' stop-opacity='0.01'/>" &
+			    "</linearGradient></defs>" &
+			    "<polygon points='4,38 " & _LinePts & " 106,38' fill='url(%23sg6)'/>" &
+			    "<polyline fill='none' stroke='" & _Stroke & "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' points='" & _LinePts & "'/>" &
+			    "<circle cx='106' cy='" & FORMAT(_LastY, "0.0", "en-US") & "' r='2.6' fill='" & _Stroke & "'/>" &
+			    "</svg>"
+			)
+		displayFolder: 05 SVG Micro-Visuals
+		lineageTag: 1822d483-2e08-44ca-aaa6-b71621ed3362
+		dataCategory: ImageUrl
+
+	measure 'Xu Hướng Tỷ Lệ Chi Cao' =
+			VAR _Start = DATE(2025, 1, 1)
+			VAR _Buckets =
+			    ADDCOLUMNS(
+			        GENERATESERIES(1, 16, 1),
+			        "@Val",
+			            VAR _d1 = _Start + ([Value] - 1) * 14
+			            VAR _d2 = _Start + [Value] * 14 - 1
+			            RETURN COALESCE(CALCULATE([Tỷ Lệ Chi Cao], DATESBETWEEN(dim_date[full_date], _d1, _d2)), 0)
+			    )
+			VAR _MinY = MINX(_Buckets, [@Val])
+			VAR _MaxY = MAXX(_Buckets, [@Val])
+			VAR _SpanY = IF(_MaxY = _MinY, 1, _MaxY - _MinY)
+			VAR _Coords =
+			    ADDCOLUMNS(
+			        _Buckets,
+			        "@X", 4 + ROUND(DIVIDE([Value] - 1, 15, 0) * 102, 1),
+			        "@Y", IF(_MaxY = _MinY, 21, 35 - ROUND(DIVIDE([@Val] - _MinY, _SpanY, 0) * 28, 1))
+			    )
+			VAR _LinePts = CONCATENATEX(_Coords, FORMAT([@X], "0.0", "en-US") & "," & FORMAT([@Y], "0.0", "en-US"), " ", [Value], ASC)
+			VAR _LastY = MAXX(FILTER(_Coords, [Value] = 16), [@Y])
+			VAR _Stroke = "%2310B981"
+			RETURN
+			IF(
+			    _MaxY = 0 && _MinY = 0,
+			    BLANK(),
+			    "data:image/svg+xml;utf8," &
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='110' height='40' viewBox='0 0 110 40'>" &
+			    "<defs><linearGradient id='sg7' x1='0' y1='0' x2='0' y2='1'>" &
+			    "<stop offset='0%' stop-color='" & _Stroke & "' stop-opacity='0.24'/>" &
+			    "<stop offset='100%' stop-color='" & _Stroke & "' stop-opacity='0.01'/>" &
+			    "</linearGradient></defs>" &
+			    "<polygon points='4,38 " & _LinePts & " 106,38' fill='url(%23sg7)'/>" &
+			    "<polyline fill='none' stroke='" & _Stroke & "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' points='" & _LinePts & "'/>" &
+			    "<circle cx='106' cy='" & FORMAT(_LastY, "0.0", "en-US") & "' r='2.6' fill='" & _Stroke & "'/>" &
+			    "</svg>"
+			)
+		displayFolder: 05 SVG Micro-Visuals
+		lineageTag: f757828a-e409-49bd-baf1-1a39f81ed755
+		dataCategory: ImageUrl
+
+	measure 'Xu Hướng Run-Rate' =
+			VAR _Start = DATE(2025, 1, 1)
+			VAR _Buckets =
+			    ADDCOLUMNS(
+			        GENERATESERIES(1, 16, 1),
+			        "@Val",
+			            VAR _d1 = _Start + ([Value] - 1) * 14
+			            VAR _d2 = _Start + [Value] * 14 - 1
+			            RETURN DIVIDE(COALESCE(CALCULATE([Tổng Doanh Thu], DATESBETWEEN(dim_date[full_date], _d1, _d2)), 0), 14, 0)
+			    )
+			VAR _MinY = MINX(_Buckets, [@Val])
+			VAR _MaxY = MAXX(_Buckets, [@Val])
+			VAR _SpanY = IF(_MaxY = _MinY, 1, _MaxY - _MinY)
+			VAR _Coords =
+			    ADDCOLUMNS(
+			        _Buckets,
+			        "@X", 4 + ROUND(DIVIDE([Value] - 1, 15, 0) * 102, 1),
+			        "@Y", IF(_MaxY = _MinY, 21, 35 - ROUND(DIVIDE([@Val] - _MinY, _SpanY, 0) * 28, 1))
+			    )
+			VAR _LinePts = CONCATENATEX(_Coords, FORMAT([@X], "0.0", "en-US") & "," & FORMAT([@Y], "0.0", "en-US"), " ", [Value], ASC)
+			VAR _LastY = MAXX(FILTER(_Coords, [Value] = 16), [@Y])
+			VAR _Stroke = "%2310B981"
+			RETURN
+			IF(
+			    _MaxY = 0 && _MinY = 0,
+			    BLANK(),
+			    "data:image/svg+xml;utf8," &
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='110' height='40' viewBox='0 0 110 40'>" &
+			    "<defs><linearGradient id='sg8' x1='0' y1='0' x2='0' y2='1'>" &
+			    "<stop offset='0%' stop-color='" & _Stroke & "' stop-opacity='0.24'/>" &
+			    "<stop offset='100%' stop-color='" & _Stroke & "' stop-opacity='0.01'/>" &
+			    "</linearGradient></defs>" &
+			    "<polygon points='4,38 " & _LinePts & " 106,38' fill='url(%23sg8)'/>" &
+			    "<polyline fill='none' stroke='" & _Stroke & "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' points='" & _LinePts & "'/>" &
+			    "<circle cx='106' cy='" & FORMAT(_LastY, "0.0", "en-US") & "' r='2.6' fill='" & _Stroke & "'/>" &
+			    "</svg>"
+			)
+		displayFolder: 05 SVG Micro-Visuals
+		lineageTag: b39cae08-dabd-4295-8316-481f20022475
+		dataCategory: ImageUrl
+
+	measure 'Xu Hướng Whale Dưới 18T' =
+			VAR _Start = DATE(2025, 1, 1)
+			VAR _Buckets =
+			    ADDCOLUMNS(
+			        GENERATESERIES(1, 16, 1),
+			        "@Val",
+			            VAR _d1 = _Start + ([Value] - 1) * 14
+			            VAR _d2 = _Start + [Value] * 14 - 1
+			            RETURN COALESCE(CALCULATE([Whale Dưới 18T], DATESBETWEEN(dim_date[full_date], _d1, _d2)), 0)
+			    )
+			VAR _MinY = MINX(_Buckets, [@Val])
+			VAR _MaxY = MAXX(_Buckets, [@Val])
+			VAR _SpanY = IF(_MaxY = _MinY, 1, _MaxY - _MinY)
+			VAR _Coords =
+			    ADDCOLUMNS(
+			        _Buckets,
+			        "@X", 4 + ROUND(DIVIDE([Value] - 1, 15, 0) * 102, 1),
+			        "@Y", IF(_MaxY = _MinY, 21, 35 - ROUND(DIVIDE([@Val] - _MinY, _SpanY, 0) * 28, 1))
+			    )
+			VAR _LinePts = CONCATENATEX(_Coords, FORMAT([@X], "0.0", "en-US") & "," & FORMAT([@Y], "0.0", "en-US"), " ", [Value], ASC)
+			VAR _LastY = MAXX(FILTER(_Coords, [Value] = 16), [@Y])
+			VAR _Stroke = "%23DC2626"
+			RETURN
+			IF(
+			    _MaxY = 0 && _MinY = 0,
+			    BLANK(),
+			    "data:image/svg+xml;utf8," &
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='110' height='40' viewBox='0 0 110 40'>" &
+			    "<defs><linearGradient id='sg9' x1='0' y1='0' x2='0' y2='1'>" &
+			    "<stop offset='0%' stop-color='" & _Stroke & "' stop-opacity='0.22'/>" &
+			    "<stop offset='100%' stop-color='" & _Stroke & "' stop-opacity='0.01'/>" &
+			    "</linearGradient></defs>" &
+			    "<polygon points='4,38 " & _LinePts & " 106,38' fill='url(%23sg9)'/>" &
+			    "<polyline fill='none' stroke='" & _Stroke & "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' points='" & _LinePts & "'/>" &
+			    "<circle cx='106' cy='" & FORMAT(_LastY, "0.0", "en-US") & "' r='2.6' fill='" & _Stroke & "'/>" &
+			    "</svg>"
+			)
+		displayFolder: 05 SVG Micro-Visuals
+		lineageTag: d0adeb61-45cc-4dff-95c4-ad895bf065b5
+		dataCategory: ImageUrl
+
+	measure 'Xu Hướng Tỷ Trọng Dưới 18T' =
+			VAR _Start = DATE(2025, 1, 1)
+			VAR _Buckets =
+			    ADDCOLUMNS(
+			        GENERATESERIES(1, 16, 1),
+			        "@Val",
+			            VAR _d1 = _Start + ([Value] - 1) * 14
+			            VAR _d2 = _Start + [Value] * 14 - 1
+			            RETURN COALESCE(CALCULATE([Tỷ Trọng Dưới 18T], DATESBETWEEN(dim_date[full_date], _d1, _d2)), 0)
+			    )
+			VAR _MinY = MINX(_Buckets, [@Val])
+			VAR _MaxY = MAXX(_Buckets, [@Val])
+			VAR _SpanY = IF(_MaxY = _MinY, 1, _MaxY - _MinY)
+			VAR _Coords =
+			    ADDCOLUMNS(
+			        _Buckets,
+			        "@X", 4 + ROUND(DIVIDE([Value] - 1, 15, 0) * 102, 1),
+			        "@Y", IF(_MaxY = _MinY, 21, 35 - ROUND(DIVIDE([@Val] - _MinY, _SpanY, 0) * 28, 1))
+			    )
+			VAR _LinePts = CONCATENATEX(_Coords, FORMAT([@X], "0.0", "en-US") & "," & FORMAT([@Y], "0.0", "en-US"), " ", [Value], ASC)
+			VAR _LastY = MAXX(FILTER(_Coords, [Value] = 16), [@Y])
+			VAR _Stroke = "%23D97706"
+			RETURN
+			IF(
+			    _MaxY = 0 && _MinY = 0,
+			    BLANK(),
+			    "data:image/svg+xml;utf8," &
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='110' height='40' viewBox='0 0 110 40'>" &
+			    "<defs><linearGradient id='sg10' x1='0' y1='0' x2='0' y2='1'>" &
+			    "<stop offset='0%' stop-color='" & _Stroke & "' stop-opacity='0.22'/>" &
+			    "<stop offset='100%' stop-color='" & _Stroke & "' stop-opacity='0.01'/>" &
+			    "</linearGradient></defs>" &
+			    "<polygon points='4,38 " & _LinePts & " 106,38' fill='url(%23sg10)'/>" &
+			    "<polyline fill='none' stroke='" & _Stroke & "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' points='" & _LinePts & "'/>" &
+			    "<circle cx='106' cy='" & FORMAT(_LastY, "0.0", "en-US") & "' r='2.6' fill='" & _Stroke & "'/>" &
+			    "</svg>"
+			)
+		displayFolder: 05 SVG Micro-Visuals
+		lineageTag: 2258fd28-4877-4105-ac83-96d5ad1b329f
+		dataCategory: ImageUrl
+
+	measure 'Xu Hướng Lệch Kênh' =
+			VAR _Start = DATE(2025, 1, 1)
+			VAR _Buckets =
+			    ADDCOLUMNS(
+			        GENERATESERIES(1, 16, 1),
+			        "@Val",
+			            VAR _d1 = _Start + ([Value] - 1) * 14
+			            VAR _d2 = _Start + [Value] * 14 - 1
+			            RETURN COALESCE(CALCULATE([Lệch Kênh Thanh Toán], DATESBETWEEN(dim_date[full_date], _d1, _d2)), 0)
+			    )
+			VAR _MinY = MINX(_Buckets, [@Val])
+			VAR _MaxY = MAXX(_Buckets, [@Val])
+			VAR _SpanY = IF(_MaxY = _MinY, 1, _MaxY - _MinY)
+			VAR _Coords =
+			    ADDCOLUMNS(
+			        _Buckets,
+			        "@X", 4 + ROUND(DIVIDE([Value] - 1, 15, 0) * 102, 1),
+			        "@Y", IF(_MaxY = _MinY, 21, 35 - ROUND(DIVIDE([@Val] - _MinY, _SpanY, 0) * 28, 1))
+			    )
+			VAR _LinePts = CONCATENATEX(_Coords, FORMAT([@X], "0.0", "en-US") & "," & FORMAT([@Y], "0.0", "en-US"), " ", [Value], ASC)
+			VAR _LastY = MAXX(FILTER(_Coords, [Value] = 16), [@Y])
+			VAR _Stroke = "%23DC2626"
+			RETURN
+			IF(
+			    _MaxY = 0 && _MinY = 0,
+			    BLANK(),
+			    "data:image/svg+xml;utf8," &
+			    "<svg xmlns='http://www.w3.org/2000/svg' width='110' height='40' viewBox='0 0 110 40'>" &
+			    "<defs><linearGradient id='sg11' x1='0' y1='0' x2='0' y2='1'>" &
+			    "<stop offset='0%' stop-color='" & _Stroke & "' stop-opacity='0.22'/>" &
+			    "<stop offset='100%' stop-color='" & _Stroke & "' stop-opacity='0.01'/>" &
+			    "</linearGradient></defs>" &
+			    "<polygon points='4,38 " & _LinePts & " 106,38' fill='url(%23sg11)'/>" &
+			    "<polyline fill='none' stroke='" & _Stroke & "' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' points='" & _LinePts & "'/>" &
+			    "<circle cx='106' cy='" & FORMAT(_LastY, "0.0", "en-US") & "' r='2.6' fill='" & _Stroke & "'/>" &
+			    "</svg>"
+			)
+		displayFolder: 05 SVG Micro-Visuals
+		lineageTag: 8f96541e-608b-43d3-a58a-816a580fb150
+		dataCategory: ImageUrl
+
 	measure 'Người Mua/Ngày' =
 			VAR ObsDays = SUMX(FILTER(VALUES(dim_date[year_month]), dim_date[year_month] <> "Missing"), CALCULATE(MAX(dim_date[observed_days_in_month])))
 			RETURN DIVIDE([Người Trả Tiền], ObsDays, 0)

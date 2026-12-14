@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p1_v09_tier_donut",
   "position": {
     "x": 804,
     "y": 232,
-    "width": 212,
-    "height": 112,
     "z": 8500,
+    "height": 112,
+    "width": 212,
     "tabOrder": 8500
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_segment.Phân Khúc",
-              "nativeQueryRef": "Phân Khúc"
+              "nativeQueryRef": "Phân Khúc",
+              "active": true
             }
           ]
         },
@@ -69,32 +70,6 @@
         {
           "properties": {
             "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "categoryAxis": [
-        {
-          "properties": {
-            "showAxisTitle": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "valueAxis": [
-        {
-          "properties": {
-            "showAxisTitle": {
               "expr": {
                 "Literal": {
                   "Value": "false"

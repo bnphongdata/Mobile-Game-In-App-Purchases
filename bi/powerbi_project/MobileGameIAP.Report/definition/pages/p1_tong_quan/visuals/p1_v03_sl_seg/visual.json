@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p1_v03_sl_seg",
   "position": {
-    "x": 1084,
-    "y": 60,
-    "width": 172,
-    "height": 46,
+    "x": 696.88888888888891,
+    "y": 41.244444444444447,
     "z": 3000,
+    "height": 64,
+    "width": 172.0888888888889,
     "tabOrder": 3000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_segment.Phân Khúc",
-              "nativeQueryRef": "Phân Khúc"
+              "nativeQueryRef": "Phân Khúc",
+              "active": true
             }
           ]
         }
@@ -121,5 +122,23 @@
         }
       ]
     }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "0c2f53075e0983520ef1",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_segment"
+              }
+            },
+            "Property": "Phân Khúc"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
   }
 }

@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p3_v03_sl_dev",
   "position": {
     "x": 1084,
     "y": 60,
-    "width": 172,
-    "height": 46,
     "z": 3000,
+    "height": 46,
+    "width": 172,
     "tabOrder": 3000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_device.Thiết Bị",
-              "nativeQueryRef": "Thiết Bị"
+              "nativeQueryRef": "Thiết Bị",
+              "active": true
             }
           ]
         }

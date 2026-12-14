@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "MobileGameIAP"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2f7948a7-4ba8-4450-b7a3-ac6e2f2cc685"
+  }
+}

@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p1_spk_3",
   "position": {
     "x": 802,
     "y": 140,
-    "width": 134,
-    "height": 72,
     "z": 4025,
+    "height": 72,
+    "width": 134,
     "tabOrder": 4025
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_date.Tháng",
-              "nativeQueryRef": "Tháng"
+              "nativeQueryRef": "Tháng",
+              "active": true
             }
           ]
         },
@@ -153,19 +154,6 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "shadeArea": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
                 }
               }
             }

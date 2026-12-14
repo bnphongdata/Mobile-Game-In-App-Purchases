@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Author: Bùi Nhất Phong](https://img.shields.io/badge/Author-B%C3%B9i%20Nh%E1%BA%A5t%20Phong-0072B2)](https://github.com/bnphongdata)
 
-> **TL;DR:** Adaptive Tier A statistical forensics and telemetry audit across **3,024 mobile game players** (`2,888` recorded payers totaling **$296,259.31** from `2025-01-01` to `2025-08-13`). Using non-parametric hypothesis tests, Benjamini-Hochberg FDR, and 5-fold cross-validation, this study exposes severe Whale concentration (**Gini = 0.8743**; **2.18%** Whales generate **59.27%** of revenue), proves static demographics and total playtime (`p = 0.776`) do not separate spending tiers (`ROC-AUC = 0.50–0.51`), and flags **$39,472.41** in under-18 minor spend alongside a partial-month cutoff and cross-OS payment leakage. Authored by **Bùi Nhất Phong** (`bnphongdata`).
+> **Tóm tắt:** Nghiên cứu phân tích doanh thu In-App Purchases (IAP), kiểm định thống kê phi tham số, đối chiếu SQL độc lập và kiểm toán dữ liệu trên **3,024 người chơi game di động** (`2,888` người chơi có giao dịch với tổng doanh thu **$296,259.31** từ `2025-01-01` đến `2025-08-13`). Kết quả cho thấy mức độ tập trung cực đoan vào nhóm Whale (**Gini = 0.8743**; **2.18%** Whale tạo **59.27%** doanh thu), chứng minh nhân khẩu học tĩnh và tổng thời lượng chơi (`p = 0.7759`) không dự đoán được nhóm chi cao (`ROC-AUC = 0.50–0.51`), đồng thời cảnh báo **$39,472.41** chi tiêu từ nhóm vị thành niên (`13–17` tuổi), tháng 8 chưa đủ kỳ (`13` ngày) và `383` giao dịch lệch kênh thanh toán theo hệ điều hành. Tác giả: **Bùi Nhất Phong** (`bnphongdata`).
 
 ---
 
@@ -43,17 +43,17 @@
 
 ## Architecture & Analytical Workflow
 
-Because this dataset is a compact `355 KB` single-table snapshot (`3,024` rows), an adaptive **Tier A Lightweight Pipeline** was selected—delivering full statistical rigor, clean lineage, 200-DPI executive visuals, and automated pytest reconciliation without unnecessary distributed lakehouse or BI boilerplate.
+Because this dataset is a compact `355 KB` single-table snapshot (`3,024` rows), the analytics stack combines **SQL (`sqlite3`)** and **Python (`Pandas · SciPy · Scikit-Learn`)** with independent cross-validation (`0` discrepancies), a 7-scenario sensitivity suite, 200-DPI executive visuals, a 3-page Star Schema Power BI `.pbip` dashboard, and automated `pytest` checks.
 
 ```mermaid
 flowchart LR
     A["Raw CSV<br/>(3,024 rows × 13 cols)"] --> B["Ingestion & Audit<br/>(UUIDv4, YYYY-MM-DD, Null Blocks)"]
     B --> C["Clean Dataset<br/>data/processed/iap_clean.csv"]
-    C --> D["Statistical Forensics<br/>(Median/IQR, Gini, MWU, BH-FDR, 5-Fold CV)"]
-    D --> E["Verified Outputs<br/>reports/outputs/*.json & *.csv"]
-    E --> F["200-DPI Visuals<br/>reports/figures/*.png"]
+    C --> D["SQL + Python Analysis<br/>(Median/IQR, Gini, MWU, BH-FDR, 5-Fold CV)"]
+    D --> E["Cross-Check & Sensitivity<br/>(SQLite Parity & 7 Scenarios)"]
+    E --> F["200-DPI Visuals & Power BI<br/>reports/figures/*.png + MobileGameIAP.pbip"]
     E --> G["Executive DOCX (VI)<br/>reports/Mobile_Game_IAP_Analysis_VI.docx"]
-    E --> H["Pytest Quality Gates<br/>tests/test_pipeline.py"]
+    E --> H["Automated QA<br/>tests/test_pipeline.py"]
 ```
 
 ---
@@ -111,11 +111,11 @@ Full audit rules and lineage are documented in [data_lineage_and_cleaning.md](do
 
 ## Deliverables & Documentation
 
-- **Power BI Project (`.pbip` + TMDL + 3-Page App-Shell PBIR):** [MobileGameIAP.pbip](bi/powerbi_project/MobileGameIAP.pbip)
+- **Power BI Project (`.pbip` + Star Schema TMDL + 3-Page Bento Report):** [MobileGameIAP.pbip](bi/powerbi_project/MobileGameIAP.pbip)
 - **Vietnamese Executive Report (`.docx`):** [Mobile_Game_IAP_Analysis_VI.docx](reports/Mobile_Game_IAP_Analysis_VI.docx)
-- **KPI Framework & Driver Tree:** [kpi_framework.md](docs/kpi_framework.md)
-- **Data Lineage & Cleaning Audit:** [data_lineage_and_cleaning.md](docs/data_lineage_and_cleaning.md)
-- **Machine-Readable Audit & Summaries:** [analysis_summary.json](reports/outputs/analysis_summary.json), [data_quality_audit.json](reports/outputs/data_quality_audit.json), [segment_summary.csv](reports/outputs/segment_summary.csv), [first_purchase_timing.csv](reports/outputs/first_purchase_timing.csv)
+- **SQL Exploration, Cleaning & Analysis:** [01_exploration.sql](sql/01_exploration.sql), [02_cleaning.sql](sql/02_cleaning.sql), [03_analysis.sql](sql/03_analysis.sql)
+- **Business & Data Documentation:** [business_requirements.md](docs/business_requirements.md), [data_dictionary.md](docs/data_dictionary.md), [eda_report.md](docs/eda_report.md), [data_lineage_and_cleaning.md](docs/data_lineage_and_cleaning.md), [kpi_framework.md](docs/kpi_framework.md), [validation_and_sensitivity.md](docs/validation_and_sensitivity.md), [dashboard_documentation.md](docs/dashboard_documentation.md)
+- **Machine-Readable Audit & Summaries:** [analysis_summary.json](reports/outputs/analysis_summary.json), [validation_summary.json](reports/outputs/validation_summary.json), [data_quality_audit.json](reports/outputs/data_quality_audit.json), [segment_summary.csv](reports/outputs/segment_summary.csv), [first_purchase_timing.csv](reports/outputs/first_purchase_timing.csv)
 
 ---
 
@@ -128,14 +128,19 @@ Mobile Game In-App Purchases/
 │   └── powerbi_project/
 │       ├── data/                                   # Gold Star Schema CSVs (en-US UTF-8)
 │       ├── MobileGameIAP.pbip                      # Power BI Desktop entry point
-│       ├── MobileGameIAP.SemanticModel/            # Official TMDL exported via Power BI MCP
-│       └── MobileGameIAP.Report/                   # 3-page App-Shell PBIR + CanvasBg SVGs
+│       ├── MobileGameIAP.SemanticModel/            # Star Schema TMDL semantic model
+│       └── MobileGameIAP.Report/                   # 3-page Bento PBIR report & CanvasBg SVGs
 ├── data/
 │   └── processed/
 │       └── iap_clean.csv
 ├── docs/
+│   ├── business_requirements.md
+│   ├── dashboard_documentation.md
+│   ├── data_dictionary.md
 │   ├── data_lineage_and_cleaning.md
-│   └── kpi_framework.md
+│   ├── eda_report.md
+│   ├── kpi_framework.md
+│   └── validation_and_sensitivity.md
 ├── reports/
 │   ├── figures/
 │   │   ├── 01_revenue_pareto_concentration.png
@@ -151,15 +156,23 @@ Mobile Game In-App Purchases/
 │   │   ├── first_purchase_timing.csv
 │   │   ├── gamegenre_breakdown.csv
 │   │   ├── monthly_runrate.csv
-│   │   └── segment_summary.csv
+│   │   ├── segment_summary.csv
+│   │   └── validation_summary.json
 │   └── Mobile_Game_IAP_Analysis_VI.docx
+├── sql/
+│   ├── 01_exploration.sql
+│   ├── 02_cleaning.sql
+│   └── 03_analysis.sql
 ├── src/
 │   └── iap_analytics/
 │       ├── __init__.py
 │       ├── charts.py
+│       ├── pbi_build_report.py
+│       ├── pbi_export_data.py
 │       ├── pipeline.py
 │       ├── report_vi.py
-│       └── stats_helpers.py
+│       ├── stats_helpers.py
+│       └── validation.py
 ├── tests/
 │   └── test_pipeline.py
 ├── .gitignore
@@ -178,13 +191,17 @@ Mobile Game In-App Purchases/
 $env:PYTHONPATH = "src"
 python -m iap_analytics.pipeline
 
-# 2. Regenerate all 6 executive 200-DPI charts
-python -m iap_analytics.charts
+# 2. Run independent SQL cross-validation and 7-scenario sensitivity suite
+python -m iap_analytics.validation
 
-# 3. Rebuild Vietnamese executive DOCX report
+# 3. Regenerate all 6 executive 200-DPI charts & Power BI .pbip report
+python -m iap_analytics.charts
+python -m iap_analytics.pbi_build_report
+
+# 4. Rebuild Vietnamese executive DOCX report
 python -m iap_analytics.report_vi
 
-# 4. Run automated reconciliation & statistical tests
+# 5. Run automated reconciliation, SQL parity & statistical tests
 python -m pytest -v
 ```
 

@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p2_v08_cnt_trap",
   "position": {
     "x": 24,
     "y": 228,
-    "width": 608,
-    "height": 252,
     "z": 8000,
+    "height": 252,
+    "width": 608,
     "tabOrder": 8000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_country.Quốc Gia",
-              "nativeQueryRef": "Quốc Gia"
+              "nativeQueryRef": "Quốc Gia",
+              "active": true
             }
           ]
         },

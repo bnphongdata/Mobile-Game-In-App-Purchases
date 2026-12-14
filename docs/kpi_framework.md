@@ -28,6 +28,6 @@ Total Recorded IAP Revenue ($296,259.31)
 | **Median Spend (P50)** | `PERCENTILE_CONT(0.50)` | `2,888` recorded payers | Primary central metric (`Skew = 7.70`) | `$11.98` (IQR `$11.78`) |
 | **Mean Spend (ARPPU)** | `SUM(InAppPurchaseAmount) / COUNT(recorded payers)` | `2,888` recorded payers | Always pair with Median (`8.56×` ratio) | `$102.58` |
 | **Gini Index** | Lorenz Gini across `2,888` payers | `2,888` recorded payers | Concentration dependency risk | `0.8743` |
-| **Total Playtime (Min)** | `SessionCount × AverageSessionLength` | `3,024` players | Tested against spend tiers (`p = 0.776`) | `185.4` min median |
+| **Total Playtime (Min)** | `SessionCount × AverageSessionLength` | `3,024` players | Tested against spend tiers (`p = 0.776`) | `186.38` min median |
 | **Daily Run-Rate** | `Monthly Revenue / Observed Days in Month` | Observed days (`13` in Aug) | Prevents false alarm on `2025-08-13` cutoff | `$1,125.82 – $1,697.78/day` |
 | **Minor Exposure (13–17)** | `SUM(InAppPurchaseAmount)` where `Age < 18` | `318` minor payers | Excludes `60` unknown-age rows | `$39,472.41` (`13.32%`) |

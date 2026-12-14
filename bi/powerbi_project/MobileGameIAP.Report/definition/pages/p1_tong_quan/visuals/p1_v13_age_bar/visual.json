@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p1_v13_age_bar",
   "position": {
     "x": 800,
     "y": 492,
-    "width": 456,
-    "height": 212,
     "z": 11000,
+    "height": 212,
+    "width": 456,
     "tabOrder": 11000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_age_group.Nhóm Tuổi",
-              "nativeQueryRef": "Nhóm Tuổi"
+              "nativeQueryRef": "Nhóm Tuổi",
+              "active": true
             }
           ]
         },

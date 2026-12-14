@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p1_v02_sl_dev",
   "position": {
-    "x": 896,
-    "y": 60,
-    "width": 172,
-    "height": 46,
+    "x": 880.35555555555561,
+    "y": 41.244444444444447,
     "z": 2000,
+    "height": 64,
+    "width": 172.0888888888889,
     "tabOrder": 2000
   },
   "visual": {
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_device.Thiết Bị",
-              "nativeQueryRef": "Thiết Bị"
+              "nativeQueryRef": "Thiết Bị",
+              "active": true
             }
           ]
         }
@@ -121,5 +122,23 @@
         }
       ]
     }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "f2ea67f47d6ef6d04e20",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_device"
+              }
+            },
+            "Property": "Thiết Bị"
+          }
+        },
+        "type": "Categorical"
+      }
+    ]
   }
 }

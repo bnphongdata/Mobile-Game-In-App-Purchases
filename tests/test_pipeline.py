@@ -12,6 +12,7 @@ import pandas as pd
 
 from iap_analytics.pbi_build_report import validate_pbip_and_tmdl
 from iap_analytics.pipeline import run_pipeline
+from iap_analytics.validation import run_full_validation
 
 
 def test_pipeline_reconciliation_and_outputs(tmp_path: Path) -> None:
@@ -81,3 +82,20 @@ def test_powerbi_pbip_tmdl_and_star_schema_reconciliation() -> None:
     assert res["visuals_validated"] == 52
     assert res["tmdl_bindings_verified"] == 79
     assert res["errors"] == 0
+
+
+def test_sql_cross_validation_and_sensitivity_gates(tmp_path: Path) -> None:
+    """Verify SQLite independent recomputation matches Python and sensitivity holds."""
+    val = run_full_validation(outputs_dir="reports/outputs")
+    sql_cv = val["sql_cross_validation"]
+    assert sql_cv["status"] == "PASS"
+    assert sql_cv["discrepancies_count"] == 0
+    assert sql_cv["kpi_parity"]["total_revenue_usd"] == 296259.31
+
+    scenarios = val["sensitivity_analysis"]["scenarios"]
+    assert len(scenarios) == 7
+    for sc in scenarios:
+        assert 11.5 <= sc["median_usd"] <= 12.5
+        assert sc["gini"] > 0.85
+        assert sc["whale_revenue_share_pct"] > 50.0
+        assert sc["country_kruskal_p"] > 0.05

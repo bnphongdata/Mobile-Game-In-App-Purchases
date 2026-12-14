@@ -101,6 +101,8 @@ def build_vietnamese_report(
         s = json.load(f)
     with (out_dir / "data_quality_audit.json").open(encoding="utf-8") as f:
         audit = json.load(f)
+    with (out_dir / "validation_summary.json").open(encoding="utf-8") as f:
+        val_summary = json.load(f)
     seg_df = pd.read_csv(out_dir / "segment_summary.csv")
     monthly_df = pd.read_csv(out_dir / "monthly_runrate.csv")
 
@@ -143,8 +145,8 @@ def build_vietnamese_report(
     sr.font.size = Pt(10)
     sr.font.color.rgb = SLATE
 
-    # 1. BLUF
-    _add_heading(doc, "1. Tóm Tắt Dành Cho Ban Điều Hành (BLUF)", level=1)
+    # 1. Tóm tắt điều hành
+    _add_heading(doc, "1. Tóm Tắt Kết Quả & Khuyến Nghị Chính", level=1)
     p1 = doc.add_paragraph(
         f"Tổng doanh thu ghi nhận từ {s['kpi_overview']['paying_players_with_amount']:,} người chơi có phát sinh dữ liệu mua hàng "
         f"đạt ${s['kpi_overview']['total_revenue_usd']:,.2f} (còn {s['kpi_overview']['missing_purchase_records']} hồ sơ bị thiếu toàn bộ thông tin mua hàng). "
@@ -170,7 +172,7 @@ def build_vietnamese_report(
             ["Tổng doanh thu ghi nhận", f"${s['kpi_overview']['total_revenue_usd']:,.2f}", "Tính trên 2,888 người trả tiền (không điền 0 vào dòng thiếu)"],
             ["Trung vị vs. Trung bình", "$11.98 vs. $102.58", "Trung bình bị kéo gấp 8.56× bởi nhóm Whale (Skew = 7.70)"],
             ["Hệ số tập trung Gini", f"{s['kpi_overview']['gini_coefficient']:.4f}", "Top 10% người chơi nắm giữ 85.56% doanh thu"],
-            ["Thời lượng chơi trung vị", "185.4 phút", "Đồng đều giữa Minnow (186.7m), Dolphin (186.4m), Whale (172.0m)"],
+            ["Thời lượng chơi trung vị", "186.38 phút", "Đồng đều giữa Minnow (186.65 phút), Dolphin (186.37 phút), Whale (171.97 phút)"],
             ["Tốc độ doanh thu ngày", "$1,126 – $1,698/ngày", "Tháng 8 ($15.4k) chỉ mới có 13 ngày, tốc độ $1,184/ngày ổn định"],
             ["Nhóm dưới 18 tuổi (13–17)", "318 người trả tiền ($39,472)", "13.32% doanh thu, gồm 9 Whale vị thành niên chi $25,623"],
         ],
@@ -258,8 +260,39 @@ def build_vietnamese_report(
     )
     doc.add_picture(str(fig_dir / "05_telemetry_audit_and_minor_risk.png"), width=Inches(6.6))
 
-    # 5. Kết luận & Việc cần làm
-    _add_heading(doc, "5. Kết Luận & Những Việc Cần Làm", level=1)
+    # 5. Kiểm chứng chéo SQL & Phân tích độ nhạy
+    _add_heading(doc, "5. Kiểm Chứng Chéo SQL & Phân Tích Độ Nhạy", level=1)
+    sql_val = val_summary["sql_cross_validation"]
+    p_sens = doc.add_paragraph(
+        f"Toàn bộ số liệu tổng hợp đã được tính toán lại độc lập bằng {sql_val['engine']} (sql/02_cleaning.sql và sql/03_analysis.sql) "
+        f"và đối chiếu với Python với {sql_val['discrepancies_count']} sai lệch (khớp chính xác 2,888 người trả tiền và "
+        f"${sql_val['kpi_parity']['total_revenue_usd']:,.2f}). Kiểm tra độ nhạy qua 7 kịch bản xác nhận kết luận không đổi "
+        "khi chặn trần P99, loại nhóm dưới 18 tuổi, loại tháng 8 thiếu ngày, loại 383 dòng lệch OS hay chia đôi ngẫu nhiên mẫu."
+    )
+    p_sens.paragraph_format.space_after = Pt(6)
+
+    sens_rows = []
+    for sc in val_summary["sensitivity_analysis"]["scenarios"]:
+        sens_rows.append(
+            [
+                str(sc["scenario"]),
+                f"{int(sc['n_payers']):,}",
+                f"${sc['median_usd']:,.2f}",
+                f"{sc['gini']:.3f}",
+                f"{sc['whale_revenue_share_pct']:.2f}%",
+                f"{sc['country_kruskal_p']:.3f}",
+            ]
+        )
+    _add_table(
+        doc,
+        ["Kịch bản kiểm tra", "Số người mua", "Trung vị", "Gini", "Tỷ trọng Whale", "Kruskal Quốc gia (p)"],
+        sens_rows,
+        col_widths=[2.25, 0.85, 0.8, 0.7, 1.05, 1.25],
+    )
+    doc.add_paragraph()
+
+    # 6. Kết luận & Việc cần làm
+    _add_heading(doc, "6. Kết Luận & Những Việc Cần Làm", level=1)
     actions = [
         ("Ngừng dồn ngân sách quảng cáo theo Mean quốc gia/thể loại: ",
          "Không tăng chi vào Afghanistan hay Racing chỉ dựa trên doanh thu trung bình; phân bổ theo quy mô người dùng và chi phí CPI thực tế."),

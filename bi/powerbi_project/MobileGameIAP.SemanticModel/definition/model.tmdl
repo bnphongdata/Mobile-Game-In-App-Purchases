@@ -7,7 +7,7 @@ model MobileGameIAP
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_ProTooling = ["MCP-PBIModeling"]
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
 
 annotation PBI_QueryOrder = ["DataFolder","dim_segment","dim_country","dim_genre","dim_payment","dim_device","dim_age_group","dim_date","fact_player_iap"]
 
